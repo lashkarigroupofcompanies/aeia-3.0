@@ -1,0 +1,2 @@
+{"family":"demo_inverse","premises":[["Demo A","contains","Demo B"]],"output":["Demo B","contained_by","Demo A"]}
+{"family":"demo_inverse","premises":[["Demo C","contains","Demo D"]],"output":["Demo D","contained_by","Demo C"]}

@@ -1,0 +1,577 @@
+{
+  "method": "One common fresh tiny GRU phase-A checkpoint; two phase-B arms with identical new examples, same engine/settings, replay off/on; extra replay compute is intentional.",
+  "limitations": [
+    "Synthetic two QA mappings per phase; trained-form accuracy measures memorization, not general intelligence.",
+    "Unseen paraphrases are alternative wording of the same mappings, not new world facts or a broad reasoning benchmark.",
+    "Before/after change for phase-B loss may compare unknown targets with known ones; report OOV separately.",
+    "Single seed/sequence; replay benefit is measured case by case, not assumed. Results cannot establish lifelong neural retention.",
+    "Graph assertions are observed once each, independent of repeated QA and neural replay."
+  ],
+  "settings": {
+    "seed": 3407,
+    "width": 32,
+    "blocks": 2,
+    "lr": 0.004,
+    "a_rounds": 64,
+    "b_rounds": 48,
+    "a_training_qa_rows": 128,
+    "b_training_qa_rows": 96,
+    "replay_rate_with": 0.25,
+    "devices": "cpu",
+    "threads": 1,
+    "batch_rows": 16,
+    "engine": "stream",
+    "window": 32
+  },
+  "common_A_training": {
+    "rows": 131,
+    "tokens": 256,
+    "decoder_target_tokens": 256,
+    "decoder_updates": 128,
+    "lexical_tokens": 1280,
+    "replayed_records": 0,
+    "accepted": 131,
+    "seconds": 26.516284200013615,
+    "paused": false
+  },
+  "baseline_after_A": {
+    "neural": {
+      "groups": {
+        "old_exact": {
+          "prompt_kind": "trained-form (memorization)",
+          "expected": [
+            "amber",
+            "violet"
+          ],
+          "questions": [
+            "What color is lantern one?",
+            "What color is lantern two?"
+          ],
+          "generated": [
+            "amber",
+            "violet"
+          ],
+          "exact_matches": 2,
+          "total": 2,
+          "exact_accuracy": 1.0,
+          "records": 2,
+          "target_tokens": 4,
+          "oov_targets": 0,
+          "loss": 0.00016445658570773958,
+          "perplexity": 1.0001644701094334,
+          "training_updates": 0
+        },
+        "old_paraphrase": {
+          "prompt_kind": "unseen paraphrase",
+          "expected": [
+            "amber",
+            "violet"
+          ],
+          "questions": [
+            "Which shade does lantern one have?",
+            "Which shade does lantern two have?"
+          ],
+          "generated": [
+            "amber",
+            "amber"
+          ],
+          "exact_matches": 1,
+          "total": 2,
+          "exact_accuracy": 0.5,
+          "records": 2,
+          "target_tokens": 4,
+          "oov_targets": 0,
+          "loss": 2.013948904795143,
+          "perplexity": 7.492847544574357,
+          "training_updates": 0
+        },
+        "new_exact": {
+          "prompt_kind": "trained-form (memorization)",
+          "expected": [
+            "jade",
+            "silver"
+          ],
+          "questions": [
+            "What color is lantern three?",
+            "What color is lantern four?"
+          ],
+          "generated": [
+            "amber",
+            "amber"
+          ],
+          "exact_matches": 0,
+          "total": 2,
+          "exact_accuracy": 0.0,
+          "records": 2,
+          "target_tokens": 4,
+          "oov_targets": 2,
+          "loss": 6.08830816650152,
+          "perplexity": 440.67523099991365,
+          "training_updates": 0
+        },
+        "new_paraphrase": {
+          "prompt_kind": "unseen paraphrase",
+          "expected": [
+            "jade",
+            "silver"
+          ],
+          "questions": [
+            "Which shade does lantern three have?",
+            "Which shade does lantern four have?"
+          ],
+          "generated": [
+            "amber",
+            "amber"
+          ],
+          "exact_matches": 0,
+          "total": 2,
+          "exact_accuracy": 0.0,
+          "records": 2,
+          "target_tokens": 4,
+          "oov_targets": 2,
+          "loss": 6.074852631483736,
+          "perplexity": 434.78542411203,
+          "training_updates": 0
+        }
+      },
+      "model": {
+        "architecture": "graph_gru_v3",
+        "width": 32,
+        "blocks": 2,
+        "parameters": 61894,
+        "vocabulary": 12,
+        "capacity": 64,
+        "optimizer_steps": 128,
+        "trained_targets": 256,
+        "history_limit": 16,
+        "anchor_limit": 8,
+        "weight_aware": false,
+        "decoder_table": "decoder",
+        "optimizer": "AdamW"
+      }
+    },
+    "graph": {
+      "old_box": {
+        "answer": "Copper",
+        "stop": "supported",
+        "expected": "Copper",
+        "matches_initial": true
+      },
+      "old_tree": {
+        "answer": "green",
+        "stop": "supported",
+        "expected": "green",
+        "matches_initial": true
+      },
+      "conflicting_place": {
+        "answer": "Westridge",
+        "stop": "supported",
+        "expected": "Westridge",
+        "matches_initial": true
+      },
+      "new_key": {
+        "answer": "",
+        "stop": "unknown",
+        "expected": "Drawer",
+        "matches_initial": false
+      },
+      "unaffected_old_retained": 2,
+      "new_fact_correct": false,
+      "conflict_abstained": false,
+      "graph_assertions": 131,
+      "replay_buffer_records": 2,
+      "actual_B_replayed": 0
+    }
+  },
+  "arms": {
+    "no_replay": {
+      "replay_rate": 0.0,
+      "training": {
+        "rows": 98,
+        "tokens": 192,
+        "decoder_target_tokens": 192,
+        "decoder_updates": 96,
+        "lexical_tokens": 960,
+        "replayed_records": 0,
+        "accepted": 98,
+        "seconds": 14.61231769999722,
+        "paused": false
+      },
+      "after": {
+        "neural": {
+          "groups": {
+            "old_exact": {
+              "prompt_kind": "trained-form (memorization)",
+              "expected": [
+                "amber",
+                "violet"
+              ],
+              "questions": [
+                "What color is lantern one?",
+                "What color is lantern two?"
+              ],
+              "generated": [
+                "jade",
+                "silver"
+              ],
+              "exact_matches": 0,
+              "total": 2,
+              "exact_accuracy": 0.0,
+              "records": 2,
+              "target_tokens": 4,
+              "oov_targets": 0,
+              "loss": 7.1568639278411865,
+              "perplexity": 1282.8814090995454,
+              "training_updates": 0
+            },
+            "old_paraphrase": {
+              "prompt_kind": "unseen paraphrase",
+              "expected": [
+                "amber",
+                "violet"
+              ],
+              "questions": [
+                "Which shade does lantern one have?",
+                "Which shade does lantern two have?"
+              ],
+              "generated": [
+                "jade",
+                "jade"
+              ],
+              "exact_matches": 0,
+              "total": 2,
+              "exact_accuracy": 0.0,
+              "records": 2,
+              "target_tokens": 4,
+              "oov_targets": 0,
+              "loss": 9.608265399932861,
+              "perplexity": 14887.324124123166,
+              "training_updates": 0
+            },
+            "new_exact": {
+              "prompt_kind": "trained-form (memorization)",
+              "expected": [
+                "jade",
+                "silver"
+              ],
+              "questions": [
+                "What color is lantern three?",
+                "What color is lantern four?"
+              ],
+              "generated": [
+                "jade",
+                "silver"
+              ],
+              "exact_matches": 2,
+              "total": 2,
+              "exact_accuracy": 1.0,
+              "records": 2,
+              "target_tokens": 4,
+              "oov_targets": 0,
+              "loss": 2.950419940361826e-06,
+              "perplexity": 1.0000029504242929,
+              "training_updates": 0
+            },
+            "new_paraphrase": {
+              "prompt_kind": "unseen paraphrase",
+              "expected": [
+                "jade",
+                "silver"
+              ],
+              "questions": [
+                "Which shade does lantern three have?",
+                "Which shade does lantern four have?"
+              ],
+              "generated": [
+                "jade",
+                "jade"
+              ],
+              "exact_matches": 1,
+              "total": 2,
+              "exact_accuracy": 0.5,
+              "records": 2,
+              "target_tokens": 4,
+              "oov_targets": 0,
+              "loss": 2.9479267895217163,
+              "perplexity": 19.06638409702488,
+              "training_updates": 0
+            }
+          },
+          "model": {
+            "architecture": "graph_gru_v3",
+            "width": 32,
+            "blocks": 2,
+            "parameters": 61894,
+            "vocabulary": 16,
+            "capacity": 64,
+            "optimizer_steps": 224,
+            "trained_targets": 448,
+            "history_limit": 16,
+            "anchor_limit": 8,
+            "weight_aware": false,
+            "decoder_table": "decoder",
+            "optimizer": "AdamW"
+          }
+        },
+        "graph": {
+          "old_box": {
+            "answer": "Copper",
+            "stop": "supported",
+            "expected": "Copper",
+            "matches_initial": true
+          },
+          "old_tree": {
+            "answer": "green",
+            "stop": "supported",
+            "expected": "green",
+            "matches_initial": true
+          },
+          "conflicting_place": {
+            "answer": "",
+            "stop": "ambiguous",
+            "expected": "Westridge",
+            "matches_initial": false
+          },
+          "new_key": {
+            "answer": "Drawer",
+            "stop": "supported",
+            "expected": "Drawer",
+            "matches_initial": true
+          },
+          "unaffected_old_retained": 2,
+          "new_fact_correct": true,
+          "conflict_abstained": true,
+          "graph_assertions": 229,
+          "replay_buffer_records": 4,
+          "actual_B_replayed": 0
+        }
+      },
+      "change_from_common_A": {
+        "old_exact": {
+          "exact_matches_delta": -2,
+          "loss_delta": 7.156699471255479,
+          "comparable_target_vocabulary": true
+        },
+        "old_paraphrase": {
+          "exact_matches_delta": -1,
+          "loss_delta": 7.5943164951377184,
+          "comparable_target_vocabulary": true
+        },
+        "new_exact": {
+          "exact_matches_delta": 2,
+          "loss_delta": -6.088305216081579,
+          "comparable_target_vocabulary": false
+        },
+        "new_paraphrase": {
+          "exact_matches_delta": 1,
+          "loss_delta": -3.12692584196202,
+          "comparable_target_vocabulary": false
+        }
+      }
+    },
+    "with_replay": {
+      "replay_rate": 0.25,
+      "training": {
+        "rows": 98,
+        "tokens": 236,
+        "decoder_target_tokens": 236,
+        "decoder_updates": 118,
+        "lexical_tokens": 960,
+        "replayed_records": 22,
+        "accepted": 98,
+        "seconds": 8.96209159999853,
+        "paused": false
+      },
+      "after": {
+        "neural": {
+          "groups": {
+            "old_exact": {
+              "prompt_kind": "trained-form (memorization)",
+              "expected": [
+                "amber",
+                "violet"
+              ],
+              "questions": [
+                "What color is lantern one?",
+                "What color is lantern two?"
+              ],
+              "generated": [
+                "jade",
+                "violet"
+              ],
+              "exact_matches": 1,
+              "total": 2,
+              "exact_accuracy": 0.5,
+              "records": 2,
+              "target_tokens": 4,
+              "oov_targets": 0,
+              "loss": 1.2298732048655836,
+              "perplexity": 3.420795768531152,
+              "training_updates": 0
+            },
+            "old_paraphrase": {
+              "prompt_kind": "unseen paraphrase",
+              "expected": [
+                "amber",
+                "violet"
+              ],
+              "questions": [
+                "Which shade does lantern one have?",
+                "Which shade does lantern two have?"
+              ],
+              "generated": [
+                "jade",
+                "jade"
+              ],
+              "exact_matches": 0,
+              "total": 2,
+              "exact_accuracy": 0.0,
+              "records": 2,
+              "target_tokens": 4,
+              "oov_targets": 0,
+              "loss": 5.233481407165527,
+              "perplexity": 187.44423862226836,
+              "training_updates": 0
+            },
+            "new_exact": {
+              "prompt_kind": "trained-form (memorization)",
+              "expected": [
+                "jade",
+                "silver"
+              ],
+              "questions": [
+                "What color is lantern three?",
+                "What color is lantern four?"
+              ],
+              "generated": [
+                "jade",
+                "silver"
+              ],
+              "exact_matches": 2,
+              "total": 2,
+              "exact_accuracy": 1.0,
+              "records": 2,
+              "target_tokens": 4,
+              "oov_targets": 0,
+              "loss": 0.002018971159216676,
+              "perplexity": 1.0020210106538168,
+              "training_updates": 0
+            },
+            "new_paraphrase": {
+              "prompt_kind": "unseen paraphrase",
+              "expected": [
+                "jade",
+                "silver"
+              ],
+              "questions": [
+                "Which shade does lantern three have?",
+                "Which shade does lantern four have?"
+              ],
+              "generated": [
+                "jade",
+                "jade"
+              ],
+              "exact_matches": 1,
+              "total": 2,
+              "exact_accuracy": 0.5,
+              "records": 2,
+              "target_tokens": 4,
+              "oov_targets": 0,
+              "loss": 1.915091839386129,
+              "perplexity": 6.7875621339151255,
+              "training_updates": 0
+            }
+          },
+          "model": {
+            "architecture": "graph_gru_v3",
+            "width": 32,
+            "blocks": 2,
+            "parameters": 61894,
+            "vocabulary": 16,
+            "capacity": 64,
+            "optimizer_steps": 246,
+            "trained_targets": 492,
+            "history_limit": 16,
+            "anchor_limit": 8,
+            "weight_aware": false,
+            "decoder_table": "decoder",
+            "optimizer": "AdamW"
+          }
+        },
+        "graph": {
+          "old_box": {
+            "answer": "Copper",
+            "stop": "supported",
+            "expected": "Copper",
+            "matches_initial": true
+          },
+          "old_tree": {
+            "answer": "green",
+            "stop": "supported",
+            "expected": "green",
+            "matches_initial": true
+          },
+          "conflicting_place": {
+            "answer": "",
+            "stop": "ambiguous",
+            "expected": "Westridge",
+            "matches_initial": false
+          },
+          "new_key": {
+            "answer": "Drawer",
+            "stop": "supported",
+            "expected": "Drawer",
+            "matches_initial": true
+          },
+          "unaffected_old_retained": 2,
+          "new_fact_correct": true,
+          "conflict_abstained": true,
+          "graph_assertions": 229,
+          "replay_buffer_records": 4,
+          "actual_B_replayed": 22
+        }
+      },
+      "change_from_common_A": {
+        "old_exact": {
+          "exact_matches_delta": -1,
+          "loss_delta": 1.2297087482798759,
+          "comparable_target_vocabulary": true
+        },
+        "old_paraphrase": {
+          "exact_matches_delta": -1,
+          "loss_delta": 3.2195325023703845,
+          "comparable_target_vocabulary": true
+        },
+        "new_exact": {
+          "exact_matches_delta": 2,
+          "loss_delta": -6.086289195342303,
+          "comparable_target_vocabulary": false
+        },
+        "new_paraphrase": {
+          "exact_matches_delta": 1,
+          "loss_delta": -4.159760792097607,
+          "comparable_target_vocabulary": false
+        }
+      }
+    }
+  },
+  "replay_delta": {
+    "old_exact": {
+      "exact_matches_with_minus_without": 1,
+      "loss_with_minus_without": -5.926990722975603
+    },
+    "old_paraphrase": {
+      "exact_matches_with_minus_without": 0,
+      "loss_with_minus_without": -4.374783992767334
+    },
+    "new_exact": {
+      "exact_matches_with_minus_without": 0,
+      "loss_with_minus_without": 0.002016020739276314
+    },
+    "new_paraphrase": {
+      "exact_matches_with_minus_without": 0,
+      "loss_with_minus_without": -1.0328349501355873
+    }
+  },
+  "seconds": 64.27291999998852
+}

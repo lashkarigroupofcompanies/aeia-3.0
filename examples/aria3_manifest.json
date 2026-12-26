@@ -1,0 +1,37 @@
+[
+  {
+    "name": "01_facts",
+    "path": "aria3_facts.jsonl",
+    "kind": "mixed",
+    "scope": "demo",
+    "trust": 0.95
+  },
+  {
+    "name": "02_qa",
+    "path": "aria3_qa.jsonl",
+    "kind": "qa",
+    "scope": "demo",
+    "trust": 0.95
+  },
+  {
+    "name": "03_rules",
+    "path": "aria3_rules.jsonl",
+    "kind": "rule_example",
+    "scope": "demo",
+    "trust": 0.95
+  },
+  {
+    "name": "04_reasoning",
+    "path": "aria3_reasoning.jsonl",
+    "kind": "mixed",
+    "scope": "demo",
+    "trust": 0.95
+  },
+  {
+    "name": "05_corrections",
+    "path": "aria3_corrections.jsonl",
+    "kind": "mixed",
+    "scope": "demo",
+    "trust": 0.95
+  }
+]

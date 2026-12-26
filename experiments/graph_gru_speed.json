@@ -1,0 +1,58 @@
+{
+  "method": "CPU, width32 depth2 both, 48 text rows per timed run, 3 warmed trials per mode, same lexical corpus, model training + checkpoint only; different neural parameter counts and optimizers; not full R5/R6 ingestion or GPU performance",
+  "trials": [
+    {
+      "mode": "r5",
+      "parameters": 44068,
+      "rows": 48,
+      "targets": 372,
+      "seconds": 2.0034200999944005,
+      "rows_per_second": 23.959028862760317
+    },
+    {
+      "mode": "v3",
+      "parameters": 61894,
+      "rows": 48,
+      "targets": 372,
+      "seconds": 2.1033453999843914,
+      "rows_per_second": 22.820788254918188
+    },
+    {
+      "mode": "v3",
+      "parameters": 61894,
+      "rows": 48,
+      "targets": 372,
+      "seconds": 2.270118200016441,
+      "rows_per_second": 21.144273456621058
+    },
+    {
+      "mode": "r5",
+      "parameters": 44068,
+      "rows": 48,
+      "targets": 372,
+      "seconds": 2.8705374999844935,
+      "rows_per_second": 16.72160701619794
+    },
+    {
+      "mode": "r5",
+      "parameters": 44068,
+      "rows": 48,
+      "targets": 372,
+      "seconds": 2.2296717000135686,
+      "rows_per_second": 21.527832998780895
+    },
+    {
+      "mode": "v3",
+      "parameters": 61894,
+      "rows": 48,
+      "targets": 372,
+      "seconds": 3.4934976000222377,
+      "rows_per_second": 13.73981192936685
+    }
+  ],
+  "median_rows_per_second": {
+    "r5": 21.527832998780895,
+    "v3": 21.144273456621058
+  },
+  "relative_v3_to_r5": 0.982183086324501
+}

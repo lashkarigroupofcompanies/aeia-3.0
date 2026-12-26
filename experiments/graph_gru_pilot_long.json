@@ -1,0 +1,94 @@
+{
+  "method": "2 synthetic QA pairs, initial 2 rows then 240 repeated rows; CPU width32 depth2, elapsed includes one checkpoint; no real-world benchmark",
+  "before": {
+    "seen": {
+      "records": 2,
+      "target_tokens": 4,
+      "oov_targets": 0,
+      "loss": 2.4435620307922363,
+      "perplexity": 11.51398093903343,
+      "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+      "training_updates": 0
+    },
+    "unseen": {
+      "records": 2,
+      "target_tokens": 4,
+      "oov_targets": 0,
+      "loss": 2.4413564205169678,
+      "perplexity": 11.4886135699138,
+      "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+      "training_updates": 0
+    },
+    "exact_outputs": [
+      "",
+      ""
+    ],
+    "paraphrase_outputs": [
+      "",
+      ""
+    ],
+    "model": {
+      "architecture": "graph_gru_v3",
+      "width": 32,
+      "blocks": 2,
+      "parameters": 61894,
+      "vocabulary": 12,
+      "capacity": 64,
+      "optimizer_steps": 2,
+      "trained_targets": 4,
+      "history_limit": 16,
+      "anchor_limit": 8,
+      "weight_aware": false,
+      "decoder_table": "decoder",
+      "optimizer": "AdamW"
+    }
+  },
+  "after": {
+    "seen": {
+      "records": 2,
+      "target_tokens": 4,
+      "oov_targets": 0,
+      "loss": 3.6954757476337363e-06,
+      "perplexity": 1.000003695482576,
+      "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+      "training_updates": 0
+    },
+    "unseen": {
+      "records": 2,
+      "target_tokens": 4,
+      "oov_targets": 0,
+      "loss": 2.9281691908722234,
+      "perplexity": 18.693375146889775,
+      "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+      "training_updates": 0
+    },
+    "exact_outputs": [
+      "amber",
+      "violet"
+    ],
+    "paraphrase_outputs": [
+      "amber",
+      "amber"
+    ],
+    "model": {
+      "architecture": "graph_gru_v3",
+      "width": 32,
+      "blocks": 2,
+      "parameters": 61894,
+      "vocabulary": 12,
+      "capacity": 64,
+      "optimizer_steps": 242,
+      "trained_targets": 484,
+      "history_limit": 16,
+      "anchor_limit": 8,
+      "weight_aware": false,
+      "decoder_table": "decoder",
+      "optimizer": "AdamW"
+    }
+  },
+  "seconds": 10.664397999993525,
+  "rows_per_second": 22.50478648678957,
+  "exact_target_learning": true,
+  "exact_matches_before": 0,
+  "exact_matches_after": 2
+}

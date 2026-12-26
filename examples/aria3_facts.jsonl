@@ -1,0 +1,4 @@
+{"type":"predicate","name":"colour","cardinality":"many"}
+{"type":"fact","subject":"Demo Kite","relation":"colour","value":"violet"}
+{"type":"fact","subject":"Demo Clock","relation":"reads","value":12}
+{"type":"alias","alias":"Demo Timepiece","target":"Demo Clock"}

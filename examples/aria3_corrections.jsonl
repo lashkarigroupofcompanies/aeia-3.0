@@ -1,0 +1,4 @@
+{"type":"fact","subject":"Demo Unit","relation":"lives_in","value":"Demo Town","version":1}
+{"type":"fact","subject":"Demo Unit","relation":"lives_in","value":"Demo Village","version":2}
+{"type":"skill","name":"Demo note writing","preconditions":["A source is available"],"steps":["Read the source","Summarize the source"],"expected":["A concise note"]}
+{"type":"skill_trial","name":"Demo note writing","success":true,"observation":"Demo note completed"}
