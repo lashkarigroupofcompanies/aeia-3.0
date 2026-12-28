@@ -13,7 +13,6 @@ from aria.memory import Memory
 from aria.learning import Learner,tokenize,ASK,REPLY,END
 from aria.query import Query
 
-MAX_RECORD_BYTES=65536
 MAX_BATCH_BYTES=8*1024*1024
 LANGUAGE_KINDS={"text","passage","qa","mixed"}
 def digest(p):
@@ -29,7 +28,7 @@ def fresh(path,blocks=3,*,width=64,history_limit=64,anchor_limit=24,lr=.001,seed
  import torch
  path=Path(path)
  if path.exists() or path.is_symlink():raise ValueError("Fresh database path already exists")
- if not 32<=width<=1024 or not 1<=blocks<=16 or not 0<lr<=.1:raise ValueError("Invalid decoder geometry or learning rate")
+ if width<32 or blocks<1 or not math.isfinite(lr) or lr<=0:raise ValueError("Invalid decoder geometry or learning rate")
  path.parent.mkdir(parents=True,exist_ok=True)
  with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
   stage=Path(tmp)/"fresh.db"
@@ -127,9 +126,8 @@ def legacy_checkpoint(db):
 def read_batch(src,allowed):
  raw=[];total=0
  for _ in range(allowed):
-  pos=src.tell();line=src.readline(MAX_RECORD_BYTES+1)
+  pos=src.tell();line=src.readline()
   if not line:break
-  if len(line)>MAX_RECORD_BYTES:raise ValueError("Record exceeds 64 KiB; split the source into bounded records before training")
   if raw and total+len(line)>MAX_BATCH_BYTES:
    src.seek(pos);break
   raw.append(line);total+=len(line)
@@ -148,11 +146,11 @@ def language_record(effective,val):
 def train(path,manifest_path,*,semantic_only=False,engine="stream",devices="auto",batch_rows=512,limit_rows=None,weight_aware=None,threads=1,replay_rate=.10,window=32):
  path=Path(path)
  if not path.is_file():raise ValueError("Initialize the fresh database first")
- if type(batch_rows) is not int or not 1<=batch_rows<=16384 or (limit_rows is not None and (type(limit_rows) is not int or limit_rows<1)):raise ValueError("Invalid row budget")
- if not isinstance(replay_rate,(int,float)) or not math.isfinite(replay_rate) or not 0<=replay_rate<=.25:raise ValueError("Replay rate must be in [0,.25]")
- if not 1<=window<=256:raise ValueError("Invalid training window")
+ if type(batch_rows) is not int or not batch_rows>=1 or (limit_rows is not None and (type(limit_rows) is not int or limit_rows<1)):raise ValueError("Invalid row budget")
+ if type(replay_rate) not in (int,float) or not math.isfinite(replay_rate) or not replay_rate>=0:raise ValueError("Replay ratio must be finite and nonnegative")
+ if type(window) is not int or window<1:raise ValueError("Invalid training window")
  import torch
- torch.set_num_threads(max(1,min(16,threads)))
+ torch.set_num_threads(max(1,threads))
  items=manifest(manifest_path)
  with closing(Memory(str(path))) as m:
   db=m.frequency.guard
@@ -195,12 +193,14 @@ def train(path,manifest_path,*,semantic_only=False,engine="stream",devices="auto
       try:
        with m.batch(stream,pos,end):
         bind_mode(db,stream,mode,batch_rows,rate,window,engine)
+        from aria.cognition.adaptive import templates
+        patterns=templates(db,scope) if k=="text" else None
         for line in raw:
          record=line.decode("utf-8-sig" if byte==0 else "utf-8").strip()
          if record:
           val=record if k=="text" else json.loads(record)
           effective=k if k=="text" else record_kind(val,k)
-          n_batch+=ingest(db,val,kind=k,stream=stream,byte=byte,scope=scope,trust=trust,source_id=source)
+          n_batch+=ingest(db,val,kind=k,stream=stream,byte=byte,scope=scope,trust=trust,source_id=source,patterns=patterns)
           if mode=="joint":
            lang=language_record(effective,val)
            if lang is not None:records.append(lang)
@@ -291,7 +291,7 @@ def main(argv=None):
  sub=p.add_subparsers(dest="command",required=True)
  q=sub.add_parser("init");q.add_argument("--profile",choices=["tiny","compact","balanced","wide"],default="compact");q.add_argument("--blocks",type=int);q.add_argument("--width",type=int);q.add_argument("--history",type=int,default=64);q.add_argument("--anchors",type=int,default=24);q.add_argument("--lr",type=float,default=.001);q.add_argument("--seed",type=int,default=3407)
  q=sub.add_parser("train");q.add_argument("manifest",type=Path);q.add_argument("--semantic-only",action="store_true");q.add_argument("--engine",choices=["stream","window","reference","auto"],default="stream");q.add_argument("--devices",default="auto");q.add_argument("--batch-rows",type=int,default=512);q.add_argument("--limit-rows",type=int);q.add_argument("--threads",type=int,default=1);q.add_argument("--weight-aware",action="store_true",default=None);q.add_argument("--replay-rate",type=float,default=.10);q.add_argument("--window",type=int,default=32)
- q=sub.add_parser("ask");q.add_argument("question");q.add_argument("--scope",default="global");q.add_argument("--json",action="store_true")
+ q=sub.add_parser("ask");q.add_argument("question");q.add_argument("--scope",default="global");q.add_argument("--json",action="store_true");q.add_argument("--strict",action="store_true")
  q=sub.add_parser("generate",help="Same graph GRU, unverified neural language completion");q.add_argument("prompt");q.add_argument("--devices",default="cpu");q.add_argument("--max-tokens",type=int,default=64);q.add_argument("--question",action="store_true")
  q=sub.add_parser("decoder-info");q.add_argument("--devices",default="cpu")
  q=sub.add_parser("evaluate");q.add_argument("tests",type=Path);q.add_argument("--scope",default="global");q.add_argument("--items",action="store_true");q.add_argument("--out",type=Path)
@@ -316,7 +316,7 @@ def main(argv=None):
   with closing(readonly(path)) as db:
    db.execute("BEGIN")  # Stable graph snapshot during evaluation or inference.
    if not enabled(db):raise ValueError("Not an ARIA3 DB")
-   if a.command=="ask":z=Engine(db).ask(json.loads(a.question) if a.json else a.question,a.scope,legacy=False)
+   if a.command=="ask":z=Engine(db).ask(json.loads(a.question) if a.json else a.question,a.scope,legacy=False,allow_observed=not a.strict)
    elif a.command=="evaluate":
     from aria.cognition.evaluate import evaluate
     heldout_guard(db,a.tests);z=evaluate(db,heldout_rows(a.tests),a.scope,include_items=a.items)

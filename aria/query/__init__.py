@@ -19,6 +19,7 @@ class Query:
         dialogue=True,
         trace=False,
         grounded=None,
+        allow_observed=True,
         scope="global",
     ):
         if max_tokens < 1 or not text.strip():
@@ -28,7 +29,7 @@ class Query:
             from ..cognition.query import Engine
             if not hasattr(self, "cognitive"):
                 self.cognitive = Engine(self.model.db)
-            result = self.cognitive.ask(text, scope, legacy=not self.model.modern)
+            result = self.cognitive.ask(text, scope, legacy=not self.model.modern, allow_observed=allow_observed)
             if result['answer'] and len(tokenize(result['answer'])) > max_tokens:
                 result = dict(result, answer='', stop='limit')
             if not trace:

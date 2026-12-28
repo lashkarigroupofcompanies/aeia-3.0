@@ -123,7 +123,7 @@ class Learner(nn.Module):
         self.modern = self.architecture == "graph_gru_v3"
         self.history_limit = saved.get("history_limit", history_limit)
         self.anchor_limit = saved.get("anchor_limit", anchor_limit)
-        if not 1 <= self.history_limit <= 512 or not 1 <= self.anchor_limit <= 128:
+        if any(type(v) is not int or v < 1 for v in (self.history_limit, self.anchor_limit)):
             raise ValueError("Invalid context limits")
         self.optimizer_steps = saved.get("optimizer_steps", 0)
         self.trained_targets = saved.get("trained_targets", 0)
@@ -508,7 +508,7 @@ class Learner(nn.Module):
         # (32 -> 128), without lengthening text, R5 or later answer windows.
         # The cap also follows the reduced window during an OOM retry.
         answer_started = False
-        prompt_cap = max(window, min(128, 4 * window)) if self.modern and answer_only else window
+        prompt_cap = 4 * window if self.modern and answer_only else window
 
         def training_limit():
             return window if answer_started else prompt_cap

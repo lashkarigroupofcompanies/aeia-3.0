@@ -21,14 +21,22 @@ def learned_qa_slot(db,g,question,scope):
  if not question.strip() or not db.execute("SELECT 1 FROM r6_patterns WHERE scope=? LIMIT 1",(scope,)).fetchone():return "none",None
  text,spans=token_spans(question)
  tokens=[w for w,_,_ in spans]
- if not 3<=len(tokens)<=48 or "@" in tokens:return "none",None
+ if len(tokens)<3 or "@" in tokens:return "none",None
  slots={}
- for i in range(len(tokens)):
-  for j in range(i+1,min(len(tokens),i+12)+1):
-   if len(tokens)-(j-i)<2:continue
-   key=" ".join(tokens[:i]+["@"]+tokens[j:])
-   # Keep exact source span; mask() below rejects repeated subject slots.
-   slots[key]=text[spans[i][1]:spans[j-1][2]]
+ if len(tokens)>48:
+  # Match actual learned masks rather than building every substring of a long record.
+  for key, in db.execute("SELECT DISTINCT pattern FROM r6_patterns WHERE scope=?",(scope,)):
+   parts=key.split()
+   if parts.count("@")!=1 or len(parts)<3 or len(parts)>len(tokens):continue
+   i=parts.index("@");j=len(tokens)-len(parts)+i+1
+   if tokens[:i]==parts[:i] and tokens[j:]==parts[i+1:]:
+    slots[key]=text[spans[i][1]:spans[j-1][2]]
+ else:
+  for i in range(len(tokens)):
+   for j in range(i+1,len(tokens)+1):
+    if len(tokens)-(j-i)<2:continue
+    key=" ".join(tokens[:i]+["@"]+tokens[j:])
+    slots[key]=text[spans[i][1]:spans[j-1][2]]
  support={};canonical={};matches=set();keys=list(slots)
  for offset in range(0,len(keys),256):
   chunk=keys[offset:offset+256];marks=",".join("?" for _ in chunk)
@@ -51,21 +59,22 @@ def learned_qa_slot(db,g,question,scope):
  aliases=db.execute("SELECT DISTINCT node FROM r6_aliases WHERE scope=? AND alias=? LIMIT 2",(scope,s)).fetchall()
  if len(aliases)>1:return "ambiguous",None
  return "learned",{"subject":s,"path":[p],"direction":d}
-def ingest(db,record,*,kind,stream,byte,scope="global",trust=.65,ordinal=0,source_id=None):
+def ingest(db,record,*,kind,stream,byte,scope="global",trust=.65,ordinal=0,source_id=None,patterns=None):
  require_tx(db);g=Graph(db);trust=finite(trust)
  if kind not in KINDS:raise ValueError("Unknown record type")
  scope=normalize(scope);source=normalize(source_id or stream)
  if kind=="text":
-  # Fast rejection of most ordinary documents. Plain text is observed evidence;
-  # source quality is not silently converted to verified factual truth.
   if not isinstance(record,str):raise ValueError("Text record expected")
-  if len(record)>8192 or not re.search(r"\b(?:capital|holds?|opens?|lives?|located|born|works?|speaks?|owns?|borrows?|colour|color|mentor|coach|manager)\b",record,re.I):return 0
+  from .adaptive import observations,templates
+  if patterns is None:patterns=templates(db,scope)
   count=0
-  for n,f in enumerate(extract(record,scope)):
+  for n,(f,support) in enumerate(observations(record,scope,patterns)):
    subj=normalize(f.subject)
    if subj in {"be","get","keep","stay","make","go","come"} or re.match(r"^(?:each|every|some|any|a fictional|the fictional)\b",subj):
     metric(db,stream,"rejected_extraction");continue
-   count+=g.add(f.subject,f.relation,f.value,scope=scope,stream=stream,byte=byte,ordinal=ordinal+n,trust=trust,weight=.55,status="observed",negative=f.negative,excerpt=f.text,source=source)
+   # Prior from observed template support. Source reviews update it at read time.
+   prior=(support+1)/(support+2)
+   count+=g.add(f.subject,f.relation,f.value,scope=scope,stream=stream,byte=byte,ordinal=ordinal+n,trust=trust,weight=prior,status="observed",negative=f.negative,excerpt=f.text,source=source)
   return count
  k=record_kind(record,kind);record=dict(record);record.pop("type",None)
  supplied_scope=normalize(record.pop("scope",scope))
@@ -84,8 +93,8 @@ def ingest(db,record,*,kind,stream,byte,scope="global",trust=.65,ordinal=0,sourc
   if record.get("domain") not in types or record.get("range_type") not in types:raise ValueError("Unknown relation type")
   g.predicate(record["name"],record.get("cardinality"),record.get("domain"),record.get("range_type"));bump(db);metric(db,stream,"predicates");return 1
  if k=="sentence":
-  if not trusted or set(record)!={"text"}:raise ValueError("Sentence requires a trusted manifest and text only")
-  if not isinstance(record["text"],str) or len(record["text"])>4096:raise ValueError("Invalid sentence")
+  if set(record)!={"text"}:raise ValueError("Sentence requires text only")
+  if not isinstance(record["text"],str):raise ValueError("Invalid sentence")
   facts=list(extract(record["text"],scope))
   if len(facts)!=1:raise ValueError("Sentence must express exactly one supported fact; otherwise use explicit fact")
   f=facts[0];subj=normalize(f.subject)
@@ -103,27 +112,27 @@ def ingest(db,record,*,kind,stream,byte,scope="global",trust=.65,ordinal=0,sourc
   semantic=record.get("semantic",True)
   if type(semantic) is not bool:raise ValueError("QA semantic flag must be boolean")
   if not semantic:metric(db,stream,"language_only_qa");return 0
-  if not trusted:metric(db,stream,"untrusted_qa");return 0
+  # Trust affects verification, not whether the decoder or explicit labels learn.
+  if not trusted:metric(db,stream,"observed_qa")
   s=record.get("subject");p=record.get("relation");direction=record.get("direction","forward");inferred=False
   if (s is None)!=(p is None):raise ValueError("QA subject and relation must be paired")
   if s is None:
-   route,parsed=learned_qa_slot(db,g,q,scope) if len(q)<=4096 and len(a)<=4096 else ("none",None)
+   route,parsed=learned_qa_slot(db,g,q,scope)
    inferred=route=="learned"
-   if route=="none" and len(q)<=4096 and len(a)<=4096:parsed=Engine(db).parse(q,scope)
+   if route=="none":parsed=Engine(db).parse(q,scope)
+   if inferred and not trusted:parsed=None  # Do not self-confirm a guessed mask.
    if route=="ambiguous":metric(db,stream,"ambiguous_qa_mask")
    if parsed and len(parsed.get("path",[]))==1 and not parsed.get("prior") and parsed.get("check") is None:
     s,p=parsed["subject"],parsed["path"][0];direction=parsed.get("direction","forward")
-  if s is None:
+  if s is None or not a.strip() or not q.strip():
    metric(db,stream,"unparsed_qa")
-   # Store a bounded review sample instead of duplicating millions of raw QA rows.
-   n=db.execute("SELECT count(*) FROM (SELECT id FROM r6_feedback WHERE scope=? AND kind='unparsed_qa' LIMIT 256)",(scope,)).fetchone()[0]
-   if n<256:g.feedback(scope,"unparsed_qa",q,a,priority=.7)
+   g.feedback(scope,"unparsed_qa",q,a,priority=.7)
    return 0
   if direction not in {"forward","inverse"}:raise ValueError("Invalid QA direction")
-  n=g.add(s if direction=="forward" else a,p,a if direction=="forward" else s,scope=scope,stream=stream,byte=byte,ordinal=ordinal,trust=trust,status=status,source=source,weight=.85,excerpt=q+" | "+a,cardinality=record.get("cardinality"))
+  n=g.add(s if direction=="forward" else a,p,a if direction=="forward" else s,scope=scope,stream=stream,byte=byte,ordinal=ordinal,trust=trust,status=status,source=source,weight=.85,excerpt=q+" | "+a,cardinality=record.get("cardinality") if trusted else None)
   pattern=mask(q,s)
   # Exact-mask auto-ingestion is not a new independent teaching annotation.
-  if pattern and not inferred:g.features(scope,pattern,p,direction,s,source)
+  if pattern and trusted and not inferred:g.features(scope,pattern,p,direction,s,source)
   if inferred:metric(db,stream,"exact_mask_qa")
   metric(db,stream,"qa");return int(n)
  if k in {"rule_example","sequence_example","evidence_review","rule","alias","contrast","concept","skill"} and not trusted:raise ValueError("This structured operation requires a trusted manifest")

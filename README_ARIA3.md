@@ -24,8 +24,7 @@ No Transformer, independent language model, feelings, or simulated consciousness
 The verified semantic route deliberately abstains rather than treating a generated
 sentence as truth. Neural generation is explicitly unverified. Typed fact/rule learning
 can be immediate, while neural language fluency requires training. Graph durability
-does not imply neural immunity to catastrophic forgetting. Replay is bounded and
-neural-only, and does not duplicate graph evidence.
+does not imply neural immunity to catastrophic forgetting. Replay now retains all distinct eligible payloads by default and updates the neural model only. See Adaptive_Evidence.md for storage costs, score changes and resume settings.
 
 ## Start fresh
 

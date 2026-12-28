@@ -1,12 +1,10 @@
-"""Integrated graph GRU: bounded decoder-only replay and batch accounting.
+"""Integrated graph GRU: decoder-only replay and batch accounting.
 All state changes run in the SAME Memory.batch transaction as the dataset cursor.
 """
 import hashlib,json,math
 from .schema import require_tx,js,metric
 
-REPLAY_CAP=2048
-REPLAY_ITEM_BYTES=4096
-REPLAY_MAX_PER_BATCH=64
+REPLAY_CAP=None  # Optional storage policy. By default retain every distinct record.
 def lexical_tokens(record):
  from ..learning import tokenize,ASK,REPLY,END
  if isinstance(record,str):return [*tokenize(record),END]
@@ -31,26 +29,45 @@ def _quotas(groups,budget):
 
 def replay_budget(db,stream,count,rate):
  """Persist eligible-record credit, so small/one-row batches eventually rehearse.
- Capped work per transaction: skipped work (no data/cap) is not backlogged.
+ Replay requests cannot draw more distinct items than are available.
  """
  require_tx(db)
  if type(count) is not int or count<0:raise ValueError("Invalid replay record count")
- if not math.isfinite(rate) or not 0<=rate<=.25:raise ValueError("Invalid replay rate")
+ if type(rate) not in (int,float) or not math.isfinite(rate) or rate<0:raise ValueError("Invalid replay rate")
  from fractions import Fraction
  ratio=Fraction(str(rate))
  old=db.execute("SELECT count FROM r6_metrics WHERE stream=? AND kind='decoder_eligible_records'",(stream,)).fetchone()
  previous=old[0] if old else 0
  eligible=previous+count
  metric(db,stream,"decoder_eligible_records",count)
- return min(REPLAY_MAX_PER_BATCH,int(eligible*ratio)-int(previous*ratio))
+ return int(eligible*ratio)-int(previous*ratio)
+
+def _groups(db):
+ # Connection-local counts: one initial index scan. Trigger changes roll back
+ # in the same transaction as the reservoir. Refresh after external commits.
+ ver=db.execute("PRAGMA data_version").fetchone()[0]
+ db.execute("CREATE TEMP TABLE IF NOT EXISTS replay_sizes(source TEXT PRIMARY KEY,n INTEGER NOT NULL)")
+ db.execute("CREATE TEMP TABLE IF NOT EXISTS replay_version(v INTEGER)")
+ if db.execute("SELECT v FROM temp.replay_version").fetchone()!=(ver,):
+  db.execute("DELETE FROM temp.replay_sizes")
+  db.execute("INSERT INTO temp.replay_sizes SELECT source,count(*) FROM main.r6_replay GROUP BY source")
+  db.execute("DELETE FROM temp.replay_version")
+  db.execute("INSERT INTO temp.replay_version VALUES(?)",(ver,))
+  db.execute("""CREATE TEMP TRIGGER IF NOT EXISTS replay_plus AFTER INSERT ON main.r6_replay BEGIN
+   INSERT INTO replay_sizes VALUES(new.source,1) ON CONFLICT(source) DO UPDATE SET n=n+1;
+  END""")
+  db.execute("""CREATE TEMP TRIGGER IF NOT EXISTS replay_minus AFTER DELETE ON main.r6_replay BEGIN
+   UPDATE replay_sizes SET n=n-1 WHERE source=old.source;
+  END""")
+ return db.execute("SELECT source,n FROM temp.replay_sizes WHERE n>0 ORDER BY source").fetchall()
 
 def replay_sample(db,stream,offset,num):
  """Rehearse earlier sources fairly, reserving about 20% for current-stream history.
  Stable choices on the same committed DB and batch boundary.
  """
- require_tx(db);num=max(0,min(REPLAY_MAX_PER_BATCH,int(num)))
+ require_tx(db);num=max(0,int(num))
  if not num:return []
- groups=db.execute("SELECT source,count(*) FROM r6_replay GROUP BY source").fetchall()
+ groups=_groups(db)
  if not groups:return []
  n=sum(x[1] for x in groups);num=min(num,n)
  seed=int.from_bytes(hashlib.sha256((stream+":"+str(offset)).encode()).digest()[:8],"big")
@@ -75,15 +92,15 @@ def replay_sample(db,stream,offset,num):
  return [tuple(x) if isinstance(x,list) else x for x in payload]
 
 def retain_replay(db,records,stream):
- """Bounded per-source bottom-hash reservoir, preserving rare dataset coverage."""
+ """Keep distinct records. An optional cap uses per-source bottom hashes."""
  require_tx(db)
  for record in records:
   payload=js(record);raw=payload.encode("utf-8")
-  if len(raw)>REPLAY_ITEM_BYTES:continue
   key=hashlib.sha256(raw).hexdigest()
   db.execute("INSERT OR IGNORE INTO r6_replay(key,source,payload) VALUES(?,?,?)",(key,stream,payload))
- groups=db.execute("SELECT source,count(*) FROM r6_replay GROUP BY source").fetchall()
+ groups=_groups(db)
  n=sum(x[1] for x in groups)
+ if REPLAY_CAP is None:return n
  if n>REPLAY_CAP:
   quotas=_quotas(sorted(groups,key=lambda x:_source_order(x[0],0)),REPLAY_CAP)
   for s,n_source in groups:
@@ -95,14 +112,14 @@ def bind_mode(db,stream,mode,batch_rows,replay_rate,window=32,engine="stream"):
  """Prohibit silent engine/objective changes on a partially completed stream."""
  require_tx(db)
  if mode not in {"joint","semantic"}:raise ValueError("Invalid training mode")
- if type(batch_rows) is not int or not 1<=batch_rows<=16384:raise ValueError("Invalid batch_rows")
- if not isinstance(replay_rate,(int,float)) or not math.isfinite(replay_rate) or not 0<=replay_rate<=.25:raise ValueError("Replay rate must be in [0, .25]")
+ if type(batch_rows) is not int or not batch_rows>=1:raise ValueError("Invalid batch_rows")
+ if type(replay_rate) not in (int,float) or not math.isfinite(replay_rate) or not replay_rate>=0:raise ValueError("Replay ratio must be finite and nonnegative")
  policy=(mode,batch_rows,float(replay_rate))
  old=db.execute("SELECT mode,batch_rows,replay_rate FROM r6_run_modes WHERE stream=?",(stream,)).fetchone()
  if old is None:db.execute("INSERT INTO r6_run_modes VALUES(?,?,?,?)",(stream,*policy))
  elif old!=policy:raise ValueError("Training policy differs from committed stream; use the original mode, batch size and replay rate")
  geometry=(window,engine)
- if type(window) is not int or not 1<=window<=256 or engine not in {"stream","window","reference","auto"}:raise ValueError("Invalid training geometry")
+ if type(window) is not int or window<1 or engine not in {"stream","window","reference","auto"}:raise ValueError("Invalid training geometry")
  if mode=="joint":
   prior=db.execute("SELECT window,engine FROM r6_training_geometry WHERE stream=?",(stream,)).fetchone()
   if prior is None:db.execute("INSERT INTO r6_training_geometry VALUES(?,?,?)",(stream,*geometry))

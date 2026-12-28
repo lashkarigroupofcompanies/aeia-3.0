@@ -3,11 +3,10 @@ import math,re,time,unicodedata,json
 from collections import defaultdict
 from decimal import Decimal,InvalidOperation
 from .schema import require_tx,bump,js,metric
-MAX_TEXT=4096
 def normalize(x):
  if not isinstance(x,str):raise ValueError("Expected text entity")
  x=" ".join(unicodedata.normalize("NFKC",x).casefold().split())
- if not x or len(x)>MAX_TEXT:raise ValueError("Empty or oversized entity")
+ if not x:raise ValueError("Empty entity")
  return x
 def name(x):return normalize(x).replace(" ","_")
 def finite(x):
@@ -93,7 +92,7 @@ class Graph:
   domain,range_type=self.db.execute("SELECT domain,range_type FROM r6_predicates WHERE id=?",(p,)).fetchone()
   if domain is not None and self.entity(s)[2]!=domain:raise ValueError("Subject does not match relation domain")
   if range_type is not None and self.entity(o)[2]!=range_type:raise ValueError("Value does not match relation range")
-  row=(scope,s,p,o,int(negative),trust,weight,status,stream,byte,ordinal,source,str(excerpt)[:MAX_TEXT],version,valid_from,valid_to,js(qualifiers or {}))
+  row=(scope,s,p,o,int(negative),trust,weight,status,stream,byte,ordinal,source,str(excerpt),version,valid_from,valid_to,js(qualifiers or {}))
   old=self.db.execute("SELECT scope,subject,predicate,object,negative,trust,weight,status,stream,byte,ordinal,source,excerpt,version,valid_from,valid_to,qualifiers FROM r6_assertions WHERE stream=? AND byte=? AND ordinal=?",(stream,byte,ordinal)).fetchone()
   if old:
    if old!=row:raise ValueError("Record identity collision")
@@ -107,7 +106,7 @@ class Graph:
   row=self.db.execute("SELECT id,source FROM r6_assertions WHERE scope=? AND stream=? AND byte=? AND ordinal=?",(scope,target_stream,target_byte,target_ordinal)).fetchone()
   if row is None:raise ValueError("Review target not found in scope")
   if row[1]==source:raise ValueError("Source cannot independently review its own assertion; use explicit correction")
-  values=(row[0],source,verdict,score,stream,byte,ordinal,str(reason)[:MAX_TEXT])
+  values=(row[0],source,verdict,score,stream,byte,ordinal,str(reason))
   old=self.db.execute("SELECT assertion,reviewer,verdict,score,stream,byte,ordinal,reason FROM r6_evidence_reviews WHERE stream=? AND byte=? AND ordinal=?",(stream,byte,ordinal)).fetchone()
   if old:
    if old!=values:raise ValueError("Review identity collision")
@@ -128,7 +127,7 @@ class Graph:
    pos=1-math.prod(1-x["score"] for x in ev if x["verdict"]=="support")
    neg=1-math.prod(1-x["score"] for x in ev if x["verdict"]=="contradict")
    v["raw_weight"]=v["weight"];v["reviews"]=ev[:20]
-   v["review_conflict"]=pos>=.5 and neg>=.5
+   v["review_conflict"]=neg>0 and neg>=pos
    v["weight"]=max(0,min(1,v["weight"]*(1-.8*neg)+(1-v["weight"])*.5*pos))
  def canonical(self,id,scope):
   key,label,kind=self.entity(id)
@@ -178,13 +177,15 @@ class Graph:
   scores={o:strength(src) for o,src in pos.items()}
   for o in list(scores):
    n=strength(neg.get(o,{}))
-   if n>=.5 and scores[o]>=.5:return dict(empty("conflict"),trace=rows[:20])
+   if n>0 and scores[o]>0:return dict(empty("conflict"),trace=rows[:20])
    scores[o]=max(0,scores[o]-n)
-  viable=sorted(((v,o) for o,v in scores.items() if v>=.45),reverse=True)
+  viable=sorted(((v,o) for o,v in scores.items() if v>0),reverse=True)
   if not viable:return dict(empty("unknown"),trace=rows[:20])
   card=self.db.execute("SELECT cardinality FROM r6_predicates WHERE id=?",(p,)).fetchone()[0]
   if card=="one" and len(viable)>1:
-   if viable[0][0]<.8 or viable[0][0]-viable[1][0]<.25:return dict(empty("ambiguous"),trace=rows[:20])
+   best,winner=viable[0]
+   votes=lambda o:sum(v>0 for v in pos[o].values())
+   if best<=viable[1][0] or votes(winner)<=max(votes(o) for _,o in viable[1:]):return dict(empty("ambiguous"),trace=rows[:20])
    viable=viable[:1]
   return dict(stop="supported",values=[o for _,o in viable],confidence=min(x for x,_ in viable),trace=[x for x in rows if x["object"] in {o for _,o in viable} and not x["negative"]][:20])
  def resolve(self,subject,relation,scope="global",at=None,qualifiers=None,prior=False):
@@ -202,8 +203,8 @@ class Graph:
    if row["object"]!=o:continue
    d=scores[row["negative"]];d[row["source"]]=max(d.get(row["source"],0),row["trust"]*row["weight"])
   pos,neg=[1-math.prod(1-v for v in d.values()) for d in scores]
-  if pos>=.45 and neg>=.45:return dict(answer="",stop="conflict",method="explicit polarity",confidence=0,trace=rows[:20])
-  if neg>=.5 and pos<.45:return dict(answer="no",stop="supported",method="explicit negative evidence",confidence=neg,trace=rows[:20],labels=["no"])
+  if pos>0 and neg>0:return dict(answer="",stop="conflict",method="explicit polarity",confidence=0,trace=rows[:20])
+  if neg>0 and pos==0:return dict(answer="no",stop="supported",method="explicit negative evidence",confidence=neg,trace=rows[:20],labels=["no"])
   return None
  def matches(self,predicate,subject=None,value=None,scope="global",at=None,limit=256,qualifiers=None):
   p=self.pred_id(predicate)
@@ -238,14 +239,14 @@ class Graph:
   added=self.db.execute("INSERT OR IGNORE INTO r6_patterns VALUES(?,?,?,?,?,?)",(scope,pattern,p,direction,s,source)).rowcount
   if not added or seen:return
   for w in sorted(set(words)-{"@"}):
-   self.db.execute("""INSERT INTO r6_features VALUES(?,?,?,?,?,1) ON CONFLICT(scope,feature,predicate,direction) DO UPDATE SET weight=min(8,weight+excluded.weight),examples=examples+1""",(scope,w,p,direction,1.0))
+   self.db.execute("""INSERT INTO r6_features VALUES(?,?,?,?,?,1) ON CONFLICT(scope,feature,predicate,direction) DO UPDATE SET weight=weight+excluded.weight,examples=examples+1""",(scope,w,p,direction,1.0))
   bump(self.db)
  def feedback(self,scope,kind,query,expected=None,evidence=None,priority=.5):
-  require_tx(self.db);self.db.execute("INSERT INTO r6_feedback(scope,kind,query,expected,evidence,priority) VALUES(?,?,?,?,?,?)",(scope,kind,str(query)[:MAX_TEXT],None if expected is None else str(expected)[:MAX_TEXT],js(evidence or {}),finite(priority)))
+  require_tx(self.db);self.db.execute("INSERT INTO r6_feedback(scope,kind,query,expected,evidence,priority) VALUES(?,?,?,?,?,?)",(scope,kind,str(query),None if expected is None else str(expected),js(evidence or {}),finite(priority)))
  def contrast(self,scope,features,correct,incorrect,direction="forward"):
   require_tx(self.db)
   for r,delta in [(correct,1.0),(incorrect,-1.0)]:
    p=self.predicate(r)
-   for f in sorted(set(features))[:64]:
-    self.db.execute("""INSERT INTO r6_features VALUES(?,?,?,?,?,1) ON CONFLICT(scope,feature,predicate,direction) DO UPDATE SET weight=max(-8,min(8,weight+excluded.weight)),examples=examples+1""",(scope,normalize(f),p,direction,delta))
+   for f in sorted(set(features)):
+    self.db.execute("""INSERT INTO r6_features VALUES(?,?,?,?,?,1) ON CONFLICT(scope,feature,predicate,direction) DO UPDATE SET weight=weight+excluded.weight,examples=examples+1""",(scope,normalize(f),p,direction,delta))
   bump(self.db)

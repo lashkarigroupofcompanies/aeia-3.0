@@ -439,7 +439,7 @@ def _cjk(ch):
             or 0x0E00 <= cp <= 0x0E7F)
 
 
-def token_spans(text, max_tokens=64):
+def token_spans(text, max_tokens=None):
     """Unicode-preserving word spans; CJK/Thai per-character segmentation.
 
     Combining marks attach to their base. Original normalized span text can be
@@ -471,7 +471,7 @@ def token_spans(text, max_tokens=64):
             i = j
         else:
             i += 1
-        if len(out) > max_tokens:
+        if max_tokens is not None and len(out) > max_tokens:
             return s, out
     return s, out
 

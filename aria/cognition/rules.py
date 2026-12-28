@@ -14,7 +14,7 @@ def triple(t):
  if not isinstance(t,(list,tuple)) or len(t)!=3:raise ValueError("Triple must be [subject, predicate, object]")
  if any(not isinstance(x,(str,int,float,Decimal,bool)) for x in t):raise ValueError("Triple terms must be scalar")
  return (normalize(str(t[0])),name(str(t[1])),normalize(str(t[2])))
-def variable(s):return bool(re.fullmatch(r"\$[0-9]{1,3}",s))
+def variable(s):return bool(re.fullmatch(r"\$[0-9]+",s))
 def match(pattern,concrete,binding):
  if pattern[1]!=concrete[1]:return None
  b=dict(binding)
@@ -29,7 +29,7 @@ def apply(t,b):return (b.get(t[0],t[0]),t[1],b.get(t[2],t[2]))
 def validate(program):
  if not isinstance(program,dict) or set(program)!={"head","body"}:raise ValueError("Rule expects head and body")
  h=triple(program["head"]);body=tuple(triple(x) for x in program["body"])
- if not 1<=len(body)<=MAX_BODY:raise ValueError("Rule body outside bounds")
+ if not body:raise ValueError("Rule body is empty")
  if h in body:raise ValueError("Tautological rule")
  bound={x for a in body for x in (a[0],a[2]) if variable(x)}
  if any(variable(x) and x not in bound for x in (h[0],h[2])):raise ValueError("Unbound head variable")
@@ -37,7 +37,40 @@ def validate(program):
 def candidates(premises,head):
  # Anti-unification of a small evidence subgraph. Both entity positions are
  # abstracted into variables; relation names are never hardcoded.
- if not 1<=len(premises)<=6:raise ValueError("1–6 premises required")
+ if not premises:raise ValueError("Empty premise list")
+ # For large sets, induce the shortest connecting chain in linear space.
+ # Avoid enumerating every permutation of an entire long example.
+ if len(premises)>MAX_BODY:
+  from collections import deque
+  edges=defaultdict(list)
+  for a,r,b in sorted(set(map(tuple,premises))):
+   if (a,r,b)==tuple(head):continue
+   edges[a].append((b,(a,r,b)))
+   edges[b].append((a,(a,r,b)))
+  start,end=head[0],head[2]
+  parent={start:None}
+  queue=deque([start])
+  while queue and end not in parent:
+   x=queue.popleft()
+   for y,edge in edges[x]:
+    if y not in parent:
+     parent[y]=(x,edge)
+     queue.append(y)
+  if end not in parent or start==end:
+   if len(premises)>6:return set()
+   end=start
+  path=[]
+  x=end
+  while x!=start:
+   x,edge=parent[x]
+   path.append(edge)
+  labels={}
+  def abstract(atom):
+   a,r,b=atom
+   for v in (a,b):labels.setdefault(v,"$"+str(len(labels)))
+   return labels[a],r,labels[b]
+  body=[abstract(t) for t in reversed(path)]
+  if body and (len(body)>MAX_BODY or len(premises)>6):return {js({"body":body,"head":abstract(head)})}
  out=set()
  for k in range(1,min(MAX_BODY,len(premises))+1):
   for subset in combinations(premises,k):
@@ -108,7 +141,7 @@ def _clean(payload):
    raise ValueError("Invalid operator example")
   return {"inputs":[str(x) for x in ins],"output":normalize(str(out))}
  if set(payload)!={"premises","output"}:raise ValueError("Rule example needs inputs/output or premises/output")
- if not isinstance(payload["premises"],list) or not 1<=len(payload["premises"])<=6:raise ValueError("Invalid premise size")
+ if not isinstance(payload["premises"],list) or not payload["premises"]:raise ValueError("Invalid premise size")
  clean={"premises":[triple(t) for t in payload["premises"]],"output":triple(payload["output"])}
  if any(variable(v) for t in [*clean["premises"],clean["output"]] for v in t):
   raise ValueError("Teaching examples must be ground triples")
@@ -129,7 +162,9 @@ def _canonical_program(program):
  # second hypothesis. Pick one deterministic alpha-equivalent representation.
  if "op" in program:return js(program)
  forms=[]
- for order in permutations(program["body"]):
+ # Long chains already have head-to-tail traversal order.
+ orders=permutations(program["body"]) if len(program["body"])<=MAX_BODY else (program["body"],)
+ for order in orders:
   labels={}
   def convert(t):
    a,r,b=t
@@ -303,7 +338,7 @@ class RuleBank:
   return next(iter(answers)) if len(answers)==1 else None
 class Proof:
  def __init__(self,graph,*,scope="global",depth=4,budget=512,overlay=()):
-  self.g=graph;self.scope=normalize(scope);self.depth=min(6,max(0,depth));self.remaining=min(4096,max(1,budget))
+  self.g=graph;self.scope=normalize(scope);self.depth=max(0,depth);self.remaining=max(1,budget)
   self.bank=RuleBank(graph);self._rule_cache={};self._resolution_cache={};self._row_cache={};self._conflict_cache={};self.truncated=False;self.ambiguous=False
   if not isinstance(overlay,(list,tuple)) or len(overlay)>64:raise ValueError("Hypothesis budget")
   self.overlay=[triple(t) for t in overlay]
@@ -344,7 +379,7 @@ class Proof:
     d=support[int(row["negative"])]
     d[row["source"]]=max(d.get(row["source"],0),row["weight"]*row["trust"])
    pos,neg=(1-math.prod(1-v for v in d.values()) for d in support)
-   if neg>=.5 or (neg>=.45 and pos>=.45):
+   if neg>0:
     self._conflict_cache[t]=False;return False
   if key not in self._resolution_cache:self._resolution_cache[key]=self.g.resolve(s,r,self.scope)
   direct=self._resolution_cache[key]

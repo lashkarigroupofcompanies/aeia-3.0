@@ -92,7 +92,7 @@ class Fact:
 def extract(text, scope="global"):
     """Require whole declarative sentences. Questions and quotations are excluded."""
     for sentence in re.split(r"(?<=[.!?])\s+", text.strip()):
-        if len(sentence) > 256 or "?" in sentence:
+        if "?" in sentence:
             continue
         line = " ".join(sentence.rstrip(".!").split())
         override = re.match(r"^(?:correction|update)\s*:\s*", line, re.I)
@@ -218,7 +218,7 @@ def chain(text):
         return None
     if (
         entity(subject)
-        and 1 <= len(cues) <= 6
+        and len(cues) >= 1
         and all(re.fullmatch(r"[a-z]+", c) and c not in BLOCKED for c in cues)
     ):
         return subject, tuple(cues)

@@ -126,7 +126,7 @@ class Evidence:
         return extension.resolve(self, subject, relation, scope, prior, check)
 
     def follow(self, subject, path, scope="global", prior=False, check=None):
-        if not 1 <= len(path) <= 6 or any(r not in RELATIONS for r in path):
+        if not path or any(r not in RELATIONS for r in path):
             raise ValueError("Expected 1–6 supported relations")
         trace, current = [], subject
         for idx, rel in enumerate(path):

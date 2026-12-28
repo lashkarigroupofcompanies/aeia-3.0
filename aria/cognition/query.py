@@ -9,7 +9,7 @@ from ..reasoning.language import parse_question
 def words(s):return [w for w,_,_ in token_spans(s)[1]]
 def mask(question,subject):
  q=words(question);s=words(subject)
- if not s or len(q)>64:return None
+ if not s:return None
  found=[i for i in range(len(q)-len(s)+1) if q[i:i+len(s)]==s]
  if len(found)!=1:return None
  i=found[0]
@@ -35,10 +35,12 @@ class Engine:
  def _spans(self,q):
   text,spans=token_spans(q)
   tokens=[w for w,_,_ in spans]
-  if len(tokens)>48:return tokens,[]
+  if len(tokens)>48:
+   # For long prompts use the learned pattern index, avoiding quadratic spans.
+   return tokens,[]
   candidates=[]
   for i in range(len(tokens)):
-   for j in range(i+1,min(len(tokens),i+12)+1):
+   for j in range(i+1,len(tokens)+1):
     label=text[spans[i][1]:spans[j-1][2]]
     candidates.append((i,j,label))
   keys=list(dict.fromkeys(s for _,_,s in candidates))
@@ -51,6 +53,11 @@ class Engine:
   return tokens,[x for x in candidates if x[2] in known]
  def parse(self,q,scope="global"):
   tokens,spans=self._spans(q)
+  if len(tokens)>48:
+   from .ingest import learned_qa_slot
+   state,slot=learned_qa_slot(self.db,self.g,q,scope)
+   if state=="ambiguous":return None
+   if slot and self.g.locate(slot["subject"],scope) is not None:return slot
   candidates=[];valid=[];located={}
   for i,j,subject in spans:
    if subject not in located:located[subject]=self.g.locate(subject,scope)
@@ -68,6 +75,11 @@ class Engine:
    _,subject,p,d=candidates[0];return {"subject":subject,"path":[p],"direction":d}
   # Explicit English grammar remains a bootstrap, never an implicit translation.
   old=parse_question(q)
+  if not old:
+   match=re.fullmatch(r"where do (.+?) (?:live|reside)",q.strip().rstrip("?"),re.I)
+   if match:return {"subject":match[1],"path":["lives_in"]}
+   match=re.fullmatch(r"when was (.+?) born",q.strip().rstrip("?"),re.I)
+   if match:return {"subject":match[1],"path":["born_in"],"birth_year":True}
   if old:
    subject,path,prior,check=old
    return {"subject":subject,"path":list(path),"prior":prior,"check":check}
@@ -79,7 +91,6 @@ class Engine:
   if re.search(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0e00-\u0e7f]",q):return None
   scored=[];feature_cache={};distinct_cache={}
   for i,j,subject in valid:
-   if j-i>8:continue
    features=set(tokens[:i]+tokens[j:])
    if not features:continue
    scores=collections.defaultdict(float);support=collections.defaultdict(set)
@@ -125,17 +136,21 @@ class Engine:
    card=self.db.execute("SELECT cardinality FROM r6_predicates WHERE id=?",(pred,)).fetchone()[0]
    if card=="one" and len(labels)>1:return result(stop="ambiguous",trace=[v[1] for v in labels.values()])
   return result("; ".join(sorted(labels)), "supported","hypothetical" if overlay else "proof",min(v[0] for v in labels.values()),[x for v in labels.values() for x in v[1]][:64],labels=sorted(labels),hypothetical=bool(overlay))
- def ask(self,query,scope="global",budget=512,legacy=False):
-  if type(budget) is not int or not 1<=budget<=8192:raise ValueError("Invalid inference budget")
+ def ask(self,query,scope="global",budget=512,legacy=False,allow_observed=None):
+  if type(budget) is not int or budget<1:raise ValueError("Invalid inference budget")
   scope=normalize(scope);rev=(revision(self.db),int(time.time()))
   if self._rev!=rev:self.cache.clear();self._rev=rev
-  cachekey=js([scope,query,budget,legacy])
+  if allow_observed is None:allow_observed=isinstance(query,str)
+  cachekey=js([scope,query,budget,legacy,allow_observed])
   # In-memory dependency cache: all committed knowledge revisions invalidate it.
   # Never cache results inside a writer transaction.
   cacheable=not self.db.in_transaction and not isinstance(query,dict)
   if cacheable and cachekey in self.cache:return json.loads(self.cache[cachekey])
   z=self._ask(query,scope,min(budget,128))
   if z["stop"]=="budget" and budget>128:z=self._ask(query,scope,budget)
+  if allow_observed and z["stop"]=="unknown" and not z.get("trace") and (not isinstance(query,str) or query.strip()):
+   from .adaptive import tentative
+   z=tentative(self,query,scope,budget) or z
   if legacy and isinstance(query,str) and z["stop"]=="unknown" and not z.get("trace"):
    from ..reasoning import Evidence,enabled as legacy_enabled
    if legacy_enabled(self.db):
@@ -150,13 +165,17 @@ class Engine:
      old=Evidence(self.db).ask(query,scope)
      if old["stop"] in {"supported","ambiguous","conflict"}:
       z=dict(old,method="legacy R5: "+old["method"],legacy_confidence=old["confidence"],confidence=0.0,verification="legacy_unverified")
+  if isinstance(query,str) and z.get('answer') and re.fullmatch(r"when was (.+?) born",query.strip().rstrip("?"),re.I):
+   year=re.fullmatch(r"(\d{3,4})(?: in .+)?",z["answer"])
+   if year:z["answer"]=year[1]
+   else:z=result()
   if z["stop"] in {"ambiguous","conflict"}:z.setdefault("next_step","Clarify the context or provide independent verified evidence.")
   elif z["stop"]=="unknown":z.setdefault("next_step","More verified evidence or a supported query is needed.")
   if cacheable and len(self.cache)<1024:self.cache[cachekey]=js(z)
   return z
  def _ask(self,query,scope,budget):
   if isinstance(query,str):
-   if not query.strip() or len(query)>4096:return result()
+   if not query.strip():return result()
    computed=math_route(query)
    if computed is not None:return computed
    sequence=sequence_route(query)
@@ -222,7 +241,7 @@ class Engine:
    n,good=self.db.execute("SELECT count(*),coalesce(sum(success),0) FROM r6_skill_trials WHERE skill=?",(row[0],)).fetchone()
    return result(" | ".join(json.loads(row[2])),"supported","stored procedure",good/n if n else 0,preconditions=json.loads(row[1]),steps=json.loads(row[2]),expected=json.loads(row[3]),trials=n,requires_permission=True)
   path=query.get("path") or [query.get("relation")]
-  if not isinstance(path,list) or not 1<=len(path)<=6 or not all(isinstance(x,str) for x in path):raise ValueError("Invalid query path")
+  if not isinstance(path,list) or not path or not all(isinstance(x,str) for x in path):raise ValueError("Invalid query path")
   if query.get("prior"):
    if len(path)!=1:return result(stop="unknown",method="provide explicit historical timestamp")
    return self.g.resolve(query["subject"],path[0],scope,query.get("at"),query.get("qualifiers"),prior=True)
@@ -233,7 +252,7 @@ class Engine:
   if len(overlay)>64:raise ValueError("Hypothesis budget")
   for i,p in enumerate(path):
    outputs=[];failure="unknown"
-   for s in current[:64]:
+   for s in current:
     z=self._direct(s,p,scope,query.get("direction","forward") if i==0 else "forward",query.get("at"),query.get("qualifiers"),overlay,budget//max(1,len(path)*len(current)))
     if z["stop"]=="supported":outputs+=z.get("labels",[z["answer"]]);trace+=z.get("trace",[]);quality=min(quality,z["confidence"])
     elif z["stop"] in {"ambiguous","conflict"}:return z
@@ -241,7 +260,7 @@ class Engine:
      trace+=z.get("trace",[])
      if z["stop"]=="budget":failure="budget"
    if not outputs:return result(stop=failure,trace=trace[:64])
-   current=list(dict.fromkeys(outputs))[:64]
+   current=list(dict.fromkeys(outputs))
   if query.get("check") is not None:
    expected=self.g.locate(query["check"],scope)
    hit=any((self.g.locate(x,scope)==expected if expected is not None else normalize(x)==normalize(query["check"])) for x in current)
