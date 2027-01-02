@@ -2,6 +2,13 @@
 import json
 VERSION=1
 DDL=(
+"""CREATE TABLE IF NOT EXISTS r6_pending_lessons(
+ scope TEXT NOT NULL, kind TEXT NOT NULL, family TEXT NOT NULL, example INTEGER NOT NULL,
+ PRIMARY KEY(scope,kind,family,example)) WITHOUT ROWID""",
+"""CREATE TABLE IF NOT EXISTS r6_supervision(stream TEXT,start INTEGER,kind TEXT,reference TEXT,context TEXT,weight REAL,PRIMARY KEY(stream,start,kind,reference)) WITHOUT ROWID""",
+"CREATE INDEX IF NOT EXISTS r6_supervision_lookup ON r6_supervision(kind,reference)",
+"""CREATE TABLE IF NOT EXISTS r6_learning_policy(stream TEXT PRIMARY KEY,version INTEGER,context_windows INTEGER,prompt_windows INTEGER) WITHOUT ROWID""",
+"""CREATE TABLE IF NOT EXISTS r6_turn(stream TEXT PRIMARY KEY,next_byte INTEGER,prompt TEXT) WITHOUT ROWID""",
 "CREATE TABLE IF NOT EXISTS r6_meta(id INTEGER PRIMARY KEY CHECK(id=1),version INTEGER NOT NULL,revision INTEGER NOT NULL DEFAULT 0)",
 "CREATE TABLE IF NOT EXISTS r6_nodes(id INTEGER PRIMARY KEY,kind TEXT NOT NULL,key TEXT NOT NULL,label TEXT NOT NULL,UNIQUE(kind,key))",
 "CREATE TABLE IF NOT EXISTS r6_aliases(scope TEXT NOT NULL,alias TEXT NOT NULL,node INTEGER NOT NULL REFERENCES r6_nodes(id),source TEXT NOT NULL,PRIMARY KEY(scope,alias,node,source)) WITHOUT ROWID",
@@ -14,6 +21,10 @@ DDL=(
 """CREATE TABLE IF NOT EXISTS r6_examples(id INTEGER PRIMARY KEY,family TEXT NOT NULL,scope TEXT NOT NULL,payload TEXT NOT NULL,positive INTEGER NOT NULL,stream TEXT NOT NULL,byte INTEGER NOT NULL,ordinal INTEGER NOT NULL,UNIQUE(stream,byte,ordinal))""",
 """CREATE TABLE IF NOT EXISTS r6_rules(id INTEGER PRIMARY KEY,scope TEXT NOT NULL,family TEXT NOT NULL,program TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('candidate','accepted','rejected')),support INTEGER NOT NULL,negative_hits INTEGER NOT NULL,confidence REAL NOT NULL,source TEXT NOT NULL,UNIQUE(scope,family,program))""",
 """CREATE TABLE IF NOT EXISTS r6_feedback(id INTEGER PRIMARY KEY,scope TEXT NOT NULL,kind TEXT NOT NULL,query TEXT NOT NULL,expected TEXT,evidence TEXT NOT NULL,priority REAL NOT NULL,completed INTEGER NOT NULL DEFAULT 0)""",
+"""CREATE TABLE IF NOT EXISTS r6_feedback_origins(
+ feedback INTEGER PRIMARY KEY REFERENCES r6_feedback(id), scope TEXT NOT NULL,
+ target TEXT NOT NULL, source TEXT NOT NULL, stream TEXT NOT NULL, byte INTEGER NOT NULL)""",
+"CREATE INDEX IF NOT EXISTS r6_feedback_by_target ON r6_feedback_origins(scope,target)",
 """CREATE TABLE IF NOT EXISTS r6_features(scope TEXT NOT NULL,feature TEXT NOT NULL,predicate INTEGER NOT NULL REFERENCES r6_predicates(id),direction TEXT NOT NULL,weight REAL NOT NULL,examples INTEGER NOT NULL,PRIMARY KEY(scope,feature,predicate,direction)) WITHOUT ROWID""",
 """CREATE TABLE IF NOT EXISTS r6_skills(id INTEGER PRIMARY KEY,key TEXT NOT NULL,scope TEXT NOT NULL,preconditions TEXT NOT NULL,steps TEXT NOT NULL,outcomes TEXT NOT NULL,source TEXT NOT NULL,UNIQUE(scope,key))""",
 """CREATE TABLE IF NOT EXISTS r6_skill_trials(id INTEGER PRIMARY KEY,skill INTEGER NOT NULL REFERENCES r6_skills(id),success INTEGER NOT NULL,observation TEXT NOT NULL,source TEXT NOT NULL)""",
@@ -23,6 +34,10 @@ DDL=(
 """CREATE TABLE IF NOT EXISTS r6_run_modes(stream TEXT PRIMARY KEY,mode TEXT NOT NULL CHECK(mode IN ('joint','semantic')),batch_rows INTEGER NOT NULL,replay_rate REAL NOT NULL) WITHOUT ROWID""",
 """CREATE TABLE IF NOT EXISTS r6_replay(key TEXT PRIMARY KEY,source TEXT NOT NULL,payload TEXT NOT NULL) WITHOUT ROWID""",
 "CREATE INDEX IF NOT EXISTS r6_replay_source_key ON r6_replay(source,key)",
+"""CREATE TABLE IF NOT EXISTS r6_replay_evidence(
+ key TEXT NOT NULL REFERENCES r6_replay(key) ON DELETE CASCADE,
+ assertion INTEGER NOT NULL REFERENCES r6_assertions(id),
+ PRIMARY KEY(key,assertion)) WITHOUT ROWID""",
 """CREATE TABLE IF NOT EXISTS r6_training_geometry(stream TEXT PRIMARY KEY,window INTEGER NOT NULL,engine TEXT NOT NULL) WITHOUT ROWID""",
 """CREATE TABLE IF NOT EXISTS r6_batch_execution(stream TEXT NOT NULL,start INTEGER NOT NULL,engine TEXT NOT NULL,window INTEGER NOT NULL,retries INTEGER NOT NULL,PRIMARY KEY(stream,start)) WITHOUT ROWID""",
 """CREATE TABLE IF NOT EXISTS r6_batches(stream TEXT NOT NULL,start INTEGER NOT NULL,end INTEGER NOT NULL,rows INTEGER NOT NULL,accepted INTEGER NOT NULL,lexical_tokens INTEGER NOT NULL,decoder_updates INTEGER NOT NULL,decoder_tokens INTEGER NOT NULL,decoder_target_tokens INTEGER NOT NULL,replay_records INTEGER NOT NULL,loss REAL,PRIMARY KEY(stream,start)) WITHOUT ROWID""",

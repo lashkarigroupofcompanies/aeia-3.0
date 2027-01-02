@@ -1,0 +1,134 @@
+[
+  {
+    "seed": 3407,
+    "training": {
+      "rows": 72,
+      "tokens": 144,
+      "decoder_target_tokens": 144,
+      "decoder_updates": 96,
+      "lexical_tokens": 1080,
+      "replayed_records": 0,
+      "accepted": 72,
+      "ranking_updates": 24,
+      "seconds": 2.2687568049999527,
+      "paused": false,
+      "evidence_targets": 0,
+      "composition_targets": 36,
+      "validated_lessons": 72,
+      "paired_turns": 0,
+      "blocked_qa": 0,
+      "retries": 0
+    },
+    "seen": {
+      "correct": 36,
+      "total": 36
+    },
+    "heldout": {
+      "correct": 18,
+      "total": 18
+    },
+    "neural_only": {
+      "correct": 14,
+      "total": 18
+    }
+  },
+  {
+    "seed": 71,
+    "training": {
+      "rows": 72,
+      "tokens": 144,
+      "decoder_target_tokens": 144,
+      "decoder_updates": 96,
+      "lexical_tokens": 1080,
+      "replayed_records": 0,
+      "accepted": 72,
+      "ranking_updates": 24,
+      "seconds": 2.3307329660000278,
+      "paused": false,
+      "evidence_targets": 0,
+      "composition_targets": 36,
+      "validated_lessons": 72,
+      "paired_turns": 0,
+      "blocked_qa": 0,
+      "retries": 0
+    },
+    "seen": {
+      "correct": 36,
+      "total": 36
+    },
+    "heldout": {
+      "correct": 18,
+      "total": 18
+    },
+    "neural_only": {
+      "correct": 18,
+      "total": 18
+    }
+  },
+  {
+    "seed": 903,
+    "training": {
+      "rows": 72,
+      "tokens": 144,
+      "decoder_target_tokens": 144,
+      "decoder_updates": 96,
+      "lexical_tokens": 1080,
+      "replayed_records": 0,
+      "accepted": 72,
+      "ranking_updates": 24,
+      "seconds": 2.2741243120000263,
+      "paused": false,
+      "evidence_targets": 0,
+      "composition_targets": 36,
+      "validated_lessons": 72,
+      "paired_turns": 0,
+      "blocked_qa": 0,
+      "retries": 0
+    },
+    "seen": {
+      "correct": 36,
+      "total": 36
+    },
+    "heldout": {
+      "correct": 18,
+      "total": 18
+    },
+    "neural_only": {
+      "correct": 17,
+      "total": 18
+    }
+  },
+  {
+    "seed": 1819,
+    "training": {
+      "rows": 72,
+      "tokens": 144,
+      "decoder_target_tokens": 144,
+      "decoder_updates": 96,
+      "lexical_tokens": 1080,
+      "replayed_records": 0,
+      "accepted": 72,
+      "ranking_updates": 24,
+      "seconds": 2.27721310000004,
+      "paused": false,
+      "evidence_targets": 0,
+      "composition_targets": 36,
+      "validated_lessons": 72,
+      "paired_turns": 0,
+      "blocked_qa": 0,
+      "retries": 0
+    },
+    "seen": {
+      "correct": 36,
+      "total": 36
+    },
+    "heldout": {
+      "correct": 18,
+      "total": 18
+    },
+    "neural_only": {
+      "correct": 16,
+      "total": 18
+    }
+  }
+]

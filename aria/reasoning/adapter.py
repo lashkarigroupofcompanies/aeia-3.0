@@ -61,6 +61,11 @@ class Adapter(nn.Module):
         else:
             loss = loss + 1 - scores[0]
             if negatives:
+                # Hard-negative ranking complements the existing contrastive CE.
+                # Only observed distractors participate; no fabricated labels.
+                margin = scores.new_tensor(.15)
+                hard_negative = scores[1:].max()
+                loss = loss + F.relu(margin + hard_negative - scores[0])
                 loss = loss + F.cross_entropy(
                     scores * 6, scores.new_zeros((), dtype=torch.long)
                 )

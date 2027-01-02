@@ -1,0 +1,120 @@
+{
+  "previous": [
+    {
+      "seconds": 3.46187769200003,
+      "rows_per_second": 27.730615735455963,
+      "rows": 96,
+      "targets": 1249,
+      "updates": 96,
+      "loss": 0.2916587712758113,
+      "oov": 0
+    },
+    {
+      "seconds": 2.058045368999956,
+      "rows_per_second": 46.64620199633804,
+      "rows": 96,
+      "targets": 1249,
+      "updates": 96,
+      "loss": 0.2916587712758113,
+      "oov": 0
+    },
+    {
+      "seconds": 2.0841782480000575,
+      "rows_per_second": 46.06131941551544,
+      "rows": 96,
+      "targets": 1249,
+      "updates": 96,
+      "loss": 0.2916587712758113,
+      "oov": 0
+    },
+    {
+      "seconds": 2.052690267999992,
+      "rows_per_second": 46.767893576821095,
+      "rows": 96,
+      "targets": 1249,
+      "updates": 96,
+      "loss": 0.2916587712758113,
+      "oov": 0
+    },
+    {
+      "seconds": 2.2123327839999547,
+      "rows_per_second": 43.393110066573946,
+      "rows": 96,
+      "targets": 1249,
+      "updates": 96,
+      "loss": 0.2916587712758113,
+      "oov": 0
+    },
+    {
+      "seconds": 2.171283846999927,
+      "rows_per_second": 44.21347311759522,
+      "rows": 96,
+      "targets": 1249,
+      "updates": 96,
+      "loss": 0.2916587712758113,
+      "oov": 0
+    }
+  ],
+  "current": [
+    {
+      "seconds": 2.2409874960000025,
+      "rows_per_second": 42.83825776420124,
+      "rows": 96,
+      "targets": 1249,
+      "updates": 96,
+      "loss": 0.2916587712758113,
+      "oov": 0
+    },
+    {
+      "seconds": 2.0736689550000165,
+      "rows_per_second": 46.29475682149046,
+      "rows": 96,
+      "targets": 1249,
+      "updates": 96,
+      "loss": 0.2916587712758113,
+      "oov": 0
+    },
+    {
+      "seconds": 2.0243846520000943,
+      "rows_per_second": 47.42181773861598,
+      "rows": 96,
+      "targets": 1249,
+      "updates": 96,
+      "loss": 0.2916587712758113,
+      "oov": 0
+    },
+    {
+      "seconds": 2.0185004060000438,
+      "rows_per_second": 47.56005979222871,
+      "rows": 96,
+      "targets": 1249,
+      "updates": 96,
+      "loss": 0.2916587712758113,
+      "oov": 0
+    },
+    {
+      "seconds": 3.187933729000065,
+      "rows_per_second": 30.11354945264549,
+      "rows": 96,
+      "targets": 1249,
+      "updates": 96,
+      "loss": 0.2916587712758113,
+      "oov": 0
+    },
+    {
+      "seconds": 2.5698014359999206,
+      "rows_per_second": 37.356971887069555,
+      "rows": 96,
+      "targets": 1249,
+      "updates": 96,
+      "loss": 0.2916587712758113,
+      "oov": 0
+    }
+  ],
+  "median_rows_per_second": {
+    "previous": 45.13739626655533,
+    "current": 44.56650729284585
+  },
+  "torch": "2.16.0+cpu",
+  "method": "Previous Joint Learning release vs this release. CPU alternating AB / BA in same process, six pairs, warm-up DB per trial, compact one-head, weighted stream, short synthetic sentences"
+}

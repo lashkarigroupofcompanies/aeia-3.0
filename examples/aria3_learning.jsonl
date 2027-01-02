@@ -1,0 +1,8 @@
+{"type":"instruction","instruction":"Summarize","input":"The blue train stopped at Hill station.","output":"The train stopped at Hill."}
+{"type":"instruction","prompt":"Translate hello to Hindi","completion":"नमस्ते"}
+{"type":"instruction","messages":[{"role":"user","content":"Count to three."},{"role":"assistant","content":"One, two, three."}]}
+{"type":"emotion","text":"I am thrilled to see the launch.","subject":"Demo speaker","label":"excitement","intensity":0.9}
+{"type":"rule_example","family":"delivery","premises":[["Nia","packs","Box A"],["Box A","shipped_to","Ridge"]],"output":["Nia","sends_to","Ridge"]}
+{"type":"rule_example","family":"delivery","premises":[["Ola","packs","Box B"],["Box B","shipped_to","Port"]],"output":["Ola","sends_to","Port"]}
+{"type":"fact","subject":"Demo sender","relation":"packs","value":"Box C"}
+{"type":"fact","subject":"Box C","relation":"shipped_to","value":"Valley"}

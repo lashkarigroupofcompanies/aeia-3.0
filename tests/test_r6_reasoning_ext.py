@@ -39,6 +39,54 @@ class ExtendedReasoning(unittest.TestCase):
     def commonsense(self, s, r, o, scope="global"):
         return self.e.ask({"commonsense": {"subject": s, "relation": r, "value": o}}, scope)
 
+    def test_long_paths_across_lengths_and_isolated_branches(self):
+        for length in (4,8,12,16):
+            scope='chain'+str(length)
+            for i in range(length):
+                self.fact('node'+str(i),'next_step','node'+str(i+1),scope=scope)
+                self.fact('distractor'+str(i),'next_step','unused'+str(i),scope=scope)
+            query={'subject':'node0','path':['next_step']*length,'depth':16}
+            z=self.e.ask(query,scope=scope,budget=2048)
+            self.assertEqual(z['stop'],'supported')
+            self.assertIn('node'+str(length),z['answer'])
+            missing=self.e.ask({'subject':'node0','path':['next_step']*(length+1),'depth':16},scope=scope,budget=2048)
+            self.assertEqual(missing['stop'],'unknown')
+
+    def test_eight_hop_graph_path_and_missing_link(self):
+        for i in range(8):
+            self.fact('node'+str(i),'next_step','node'+str(i+1))
+        query={'subject':'node0','path':['next_step']*8,'depth':12}
+        z=self.e.ask(query,budget=1024)
+        self.assertEqual(z['stop'],'supported')
+        self.assertIn('node8',z['answer'])
+        self.assertEqual(self.e.ask({'subject':'node0','path':['next_step']*9,'depth':12},budget=1024)['stop'],'unknown')
+
+    def test_multi_pass_deliberation_checks_evidence(self):
+        from aria.cognition.deliberate import deliberate
+        self.fact('alpha','linked_to','beta')
+        supported=deliberate(self.db,{'subject':'alpha','path':['linked_to']},attempts=6,budget=96,depth=12)
+        self.assertEqual(supported['stop'],'supported')
+        self.assertTrue(supported['verified'])
+        self.assertEqual(len(supported['deliberation']),6)
+        missing=deliberate(self.db,{'subject':'unseen','path':['linked_to']},attempts=6,budget=96)
+        self.assertFalse(missing['verified'])
+        self.assertEqual(missing['stop'],'unknown')
+
+    def test_emotion_annotation_is_provenance_aware(self):
+        self.record('emotion', {'subject':'speaker one','label':'frustration','intensity':.7,'text':'The process is taking too long'})
+        z=self.e.ask({'subject':'speaker one','path':['emotion_state']})
+        self.assertEqual(z['stop'],'supported')
+        self.assertIn('frustration',z['answer'])
+        with self.assertRaises(ValueError):
+            self.record('emotion',{'subject':'speaker two','label':'joy','intensity':1.5})
+
+    def test_configurable_reasoning_depth_validation(self):
+        self.fact('alpha', 'linked_to', 'beta')
+        self.assertEqual(self.e.ask({'subject':'alpha','path':['linked_to'],'depth':12},budget=32)['stop'], 'supported')
+        for depth in (-1, 33, 1.5, True):
+            with self.subTest(depth=depth), self.assertRaises(ValueError):
+                self.e.ask({'subject':'alpha','path':['linked_to'],'depth':depth},budget=32)
+
     def test_exact_arithmetic_precedence_and_parentheses(self):
         for expression, answer in [
             ("4 + 6 * 3", "22"), ("(4 + 6) * 3", "30"),

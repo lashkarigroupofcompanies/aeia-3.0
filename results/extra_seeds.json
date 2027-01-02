@@ -1,0 +1,448 @@
+{
+  "devices": "cpu",
+  "torch": "2.16.0+cpu",
+  "later_word": [
+    {
+      "seed": 1597,
+      "before": {
+        "margin": -1.6477911472320557,
+        "answer": "New Vale",
+        "stop": "boundary"
+      },
+      "after": {
+        "margin": 0.20066022872924805,
+        "answer": "New Port",
+        "stop": "boundary"
+      },
+      "lessons": 1
+    },
+    {
+      "seed": 2584,
+      "before": {
+        "margin": -2.3764278888702393,
+        "answer": "New Vale",
+        "stop": "boundary"
+      },
+      "after": {
+        "margin": 0.34816670417785645,
+        "answer": "New Port",
+        "stop": "boundary"
+      },
+      "lessons": 1
+    },
+    {
+      "seed": 4181,
+      "before": {
+        "margin": -0.5632487535476685,
+        "answer": "New",
+        "stop": "boundary"
+      },
+      "after": {
+        "margin": 0.2831329107284546,
+        "answer": "New Port",
+        "stop": "boundary"
+      },
+      "lessons": 1
+    },
+    {
+      "seed": 6765,
+      "before": {
+        "margin": -2.4029579162597656,
+        "answer": "is Vale",
+        "stop": "boundary"
+      },
+      "after": {
+        "margin": 0.9361984729766846,
+        "answer": "New Port",
+        "stop": "boundary"
+      },
+      "lessons": 1
+    },
+    {
+      "seed": 10946,
+      "before": {
+        "margin": -2.5468525886535645,
+        "answer": "New Vale",
+        "stop": "boundary"
+      },
+      "after": {
+        "margin": 0.1999983787536621,
+        "answer": "New Port",
+        "stop": "boundary"
+      },
+      "lessons": 1
+    },
+    {
+      "seed": 17711,
+      "before": {
+        "margin": -1.3840330839157104,
+        "answer": "New Vale",
+        "stop": "boundary"
+      },
+      "after": {
+        "margin": 0.20031356811523438,
+        "answer": "New Port",
+        "stop": "boundary"
+      },
+      "lessons": 1
+    },
+    {
+      "seed": 28657,
+      "before": {
+        "margin": -1.0704097747802734,
+        "answer": "New",
+        "stop": "boundary"
+      },
+      "after": {
+        "margin": 0.684880256652832,
+        "answer": "New Port",
+        "stop": "boundary"
+      },
+      "lessons": 1
+    },
+    {
+      "seed": 46368,
+      "before": {
+        "margin": -1.2186057567596436,
+        "answer": "New Vale",
+        "stop": "boundary"
+      },
+      "after": {
+        "margin": 0.20121300220489502,
+        "answer": "New Port",
+        "stop": "boundary"
+      },
+      "lessons": 1
+    }
+  ],
+  "instruction": [
+    {
+      "seed": 1597,
+      "trials": [
+        {
+          "targets": 8,
+          "seen": {
+            "exact": 0,
+            "count": 4
+          },
+          "variant": {
+            "exact": 0,
+            "count": 4
+          },
+          "heldout_loss": 2.1984726041555405
+        },
+        {
+          "targets": 24,
+          "seen": {
+            "exact": 0,
+            "count": 4
+          },
+          "variant": {
+            "exact": 0,
+            "count": 4
+          },
+          "heldout_loss": 0.9651552971918136
+        },
+        {
+          "targets": 32,
+          "seen": {
+            "exact": 4,
+            "count": 4
+          },
+          "variant": {
+            "exact": 4,
+            "count": 4
+          },
+          "heldout_loss": 0.3360000756874797
+        }
+      ]
+    },
+    {
+      "seed": 2584,
+      "trials": [
+        {
+          "targets": 8,
+          "seen": {
+            "exact": 1,
+            "count": 4
+          },
+          "variant": {
+            "exact": 1,
+            "count": 4
+          },
+          "heldout_loss": 1.9715738594532013
+        },
+        {
+          "targets": 24,
+          "seen": {
+            "exact": 1,
+            "count": 4
+          },
+          "variant": {
+            "exact": 1,
+            "count": 4
+          },
+          "heldout_loss": 0.8845034735277295
+        },
+        {
+          "targets": 32,
+          "seen": {
+            "exact": 4,
+            "count": 4
+          },
+          "variant": {
+            "exact": 4,
+            "count": 4
+          },
+          "heldout_loss": 0.33018508239183575
+        }
+      ]
+    },
+    {
+      "seed": 4181,
+      "trials": [
+        {
+          "targets": 8,
+          "seen": {
+            "exact": 0,
+            "count": 4
+          },
+          "variant": {
+            "exact": 0,
+            "count": 4
+          },
+          "heldout_loss": 2.2431284338235855
+        },
+        {
+          "targets": 24,
+          "seen": {
+            "exact": 0,
+            "count": 4
+          },
+          "variant": {
+            "exact": 0,
+            "count": 4
+          },
+          "heldout_loss": 1.1040719407610595
+        },
+        {
+          "targets": 32,
+          "seen": {
+            "exact": 3,
+            "count": 4
+          },
+          "variant": {
+            "exact": 3,
+            "count": 4
+          },
+          "heldout_loss": 0.4936433178372681
+        }
+      ]
+    },
+    {
+      "seed": 6765,
+      "trials": [
+        {
+          "targets": 8,
+          "seen": {
+            "exact": 0,
+            "count": 4
+          },
+          "variant": {
+            "exact": 0,
+            "count": 4
+          },
+          "heldout_loss": 1.911586582660675
+        },
+        {
+          "targets": 24,
+          "seen": {
+            "exact": 1,
+            "count": 4
+          },
+          "variant": {
+            "exact": 1,
+            "count": 4
+          },
+          "heldout_loss": 0.9415561747155152
+        },
+        {
+          "targets": 32,
+          "seen": {
+            "exact": 4,
+            "count": 4
+          },
+          "variant": {
+            "exact": 4,
+            "count": 4
+          },
+          "heldout_loss": 0.4319735958415549
+        }
+      ]
+    },
+    {
+      "seed": 10946,
+      "trials": [
+        {
+          "targets": 8,
+          "seen": {
+            "exact": 0,
+            "count": 4
+          },
+          "variant": {
+            "exact": 0,
+            "count": 4
+          },
+          "heldout_loss": 2.1707103699445724
+        },
+        {
+          "targets": 24,
+          "seen": {
+            "exact": 0,
+            "count": 4
+          },
+          "variant": {
+            "exact": 0,
+            "count": 4
+          },
+          "heldout_loss": 1.237280868459493
+        },
+        {
+          "targets": 32,
+          "seen": {
+            "exact": 3,
+            "count": 4
+          },
+          "variant": {
+            "exact": 3,
+            "count": 4
+          },
+          "heldout_loss": 0.5205908850766718
+        }
+      ]
+    },
+    {
+      "seed": 17711,
+      "trials": [
+        {
+          "targets": 8,
+          "seen": {
+            "exact": 0,
+            "count": 4
+          },
+          "variant": {
+            "exact": 0,
+            "count": 4
+          },
+          "heldout_loss": 2.3413775861263275
+        },
+        {
+          "targets": 24,
+          "seen": {
+            "exact": 0,
+            "count": 4
+          },
+          "variant": {
+            "exact": 0,
+            "count": 4
+          },
+          "heldout_loss": 1.1437473399564624
+        },
+        {
+          "targets": 32,
+          "seen": {
+            "exact": 4,
+            "count": 4
+          },
+          "variant": {
+            "exact": 4,
+            "count": 4
+          },
+          "heldout_loss": 0.47721155919134617
+        }
+      ]
+    },
+    {
+      "seed": 28657,
+      "trials": [
+        {
+          "targets": 8,
+          "seen": {
+            "exact": 0,
+            "count": 4
+          },
+          "variant": {
+            "exact": 0,
+            "count": 4
+          },
+          "heldout_loss": 2.102608174085617
+        },
+        {
+          "targets": 24,
+          "seen": {
+            "exact": 0,
+            "count": 4
+          },
+          "variant": {
+            "exact": 0,
+            "count": 4
+          },
+          "heldout_loss": 1.0523344562388957
+        },
+        {
+          "targets": 32,
+          "seen": {
+            "exact": 4,
+            "count": 4
+          },
+          "variant": {
+            "exact": 4,
+            "count": 4
+          },
+          "heldout_loss": 0.4354000750754494
+        }
+      ]
+    },
+    {
+      "seed": 46368,
+      "trials": [
+        {
+          "targets": 8,
+          "seen": {
+            "exact": 1,
+            "count": 4
+          },
+          "variant": {
+            "exact": 1,
+            "count": 4
+          },
+          "heldout_loss": 2.103260040283203
+        },
+        {
+          "targets": 24,
+          "seen": {
+            "exact": 0,
+            "count": 4
+          },
+          "variant": {
+            "exact": 0,
+            "count": 4
+          },
+          "heldout_loss": 0.9141824699472636
+        },
+        {
+          "targets": 32,
+          "seen": {
+            "exact": 3,
+            "count": 4
+          },
+          "variant": {
+            "exact": 3,
+            "count": 4
+          },
+          "heldout_loss": 0.43561626723385416
+        }
+      ]
+    }
+  ]
+}

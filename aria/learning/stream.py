@@ -40,13 +40,13 @@ class StreamWindow(Window):
         # vocabulary truncation. Each token still selects its own two hops.
         tile = max(1, (4 << 20) // len(weight))
         paths = []
-        insert = _kernel()
+        insert = None if getattr(model, "r6_weighted", False) else _kernel()
         for start in range(0, len(queries), tile):
             scores = F.linear(queries[start:start+tile], weight).cpu().numpy()
             for j, score in enumerate(scores, start):
                 _, source, events = self.pending[j]
                 anchors=model.advance_anchors(anchors,source)
-                if insert is None or getattr(model, "r6_weighted", False):
+                if insert is None:
                     paths.append(model.retrieve(anchors, None, _scores=score))
                 else:
                     paths.append(ranked_paths(model.memory, anchors, score, insert))

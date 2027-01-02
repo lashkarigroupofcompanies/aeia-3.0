@@ -1,0 +1,2334 @@
+{
+  "torch": "2.16.0+cpu",
+  "devices": "cpu",
+  "transfer": [
+    {
+      "seed": 3407,
+      "training": {
+        "rows": 12,
+        "tokens": 24,
+        "decoder_target_tokens": 24,
+        "decoder_updates": 25,
+        "lexical_tokens": 180,
+        "replayed_records": 0,
+        "accepted": 12,
+        "ranking_updates": 13,
+        "seconds": 0.4368322100001478,
+        "paused": false,
+        "evidence_targets": 0,
+        "composition_targets": 4,
+        "validated_lessons": 12,
+        "paired_turns": 0,
+        "retries": 0
+      },
+      "graph": {
+        "overall": {
+          "total": 72,
+          "correct": 72,
+          "answers_emitted": 36,
+          "correct_emitted": 36,
+          "unknown_cases": 36,
+          "unknown_emitted": 0,
+          "abstentions": 36,
+          "accuracy": 1.0,
+          "coverage": 0.5,
+          "selective_accuracy": 1.0,
+          "unknown_false_answer_rate": 0.0
+        },
+        "groups": {
+          "given_path": {
+            "total": 12,
+            "correct": 12,
+            "answers_emitted": 12,
+            "correct_emitted": 12,
+            "unknown_cases": 0,
+            "unknown_emitted": 0,
+            "abstentions": 0,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "selective_accuracy": 1.0,
+            "unknown_false_answer_rate": null
+          },
+          "missing_link": {
+            "total": 24,
+            "correct": 24,
+            "answers_emitted": 0,
+            "correct_emitted": 0,
+            "unknown_cases": 24,
+            "unknown_emitted": 0,
+            "abstentions": 24,
+            "accuracy": 1.0,
+            "coverage": 0.0,
+            "selective_accuracy": null,
+            "unknown_false_answer_rate": 0.0
+          },
+          "past_end": {
+            "total": 12,
+            "correct": 12,
+            "answers_emitted": 0,
+            "correct_emitted": 0,
+            "unknown_cases": 12,
+            "unknown_emitted": 0,
+            "abstentions": 12,
+            "accuracy": 1.0,
+            "coverage": 0.0,
+            "selective_accuracy": null,
+            "unknown_false_answer_rate": 0.0
+          },
+          "unseen_entities": {
+            "total": 24,
+            "correct": 24,
+            "answers_emitted": 24,
+            "correct_emitted": 24,
+            "unknown_cases": 0,
+            "unknown_emitted": 0,
+            "abstentions": 0,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "selective_accuracy": 1.0,
+            "unknown_false_answer_rate": null
+          }
+        },
+        "heuristic_confidence_brier_emitted": 0.06086666666666666,
+        "heuristic_confidence_ece_emitted": 0.2466666666666666,
+        "confidence_note": "Reliability diagnostics on emitted answers; heuristic scores are not calibrated probabilities."
+      },
+      "neural": {
+        "seen_correct": 4,
+        "seen": 4,
+        "unseen_correct": 2,
+        "unseen": 2,
+        "choices": 2
+      }
+    },
+    {
+      "seed": 71,
+      "training": {
+        "rows": 12,
+        "tokens": 24,
+        "decoder_target_tokens": 24,
+        "decoder_updates": 25,
+        "lexical_tokens": 180,
+        "replayed_records": 0,
+        "accepted": 12,
+        "ranking_updates": 13,
+        "seconds": 0.35156912499996906,
+        "paused": false,
+        "evidence_targets": 0,
+        "composition_targets": 4,
+        "validated_lessons": 12,
+        "paired_turns": 0,
+        "retries": 0
+      },
+      "graph": {
+        "overall": {
+          "total": 72,
+          "correct": 72,
+          "answers_emitted": 36,
+          "correct_emitted": 36,
+          "unknown_cases": 36,
+          "unknown_emitted": 0,
+          "abstentions": 36,
+          "accuracy": 1.0,
+          "coverage": 0.5,
+          "selective_accuracy": 1.0,
+          "unknown_false_answer_rate": 0.0
+        },
+        "groups": {
+          "given_path": {
+            "total": 12,
+            "correct": 12,
+            "answers_emitted": 12,
+            "correct_emitted": 12,
+            "unknown_cases": 0,
+            "unknown_emitted": 0,
+            "abstentions": 0,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "selective_accuracy": 1.0,
+            "unknown_false_answer_rate": null
+          },
+          "missing_link": {
+            "total": 24,
+            "correct": 24,
+            "answers_emitted": 0,
+            "correct_emitted": 0,
+            "unknown_cases": 24,
+            "unknown_emitted": 0,
+            "abstentions": 24,
+            "accuracy": 1.0,
+            "coverage": 0.0,
+            "selective_accuracy": null,
+            "unknown_false_answer_rate": 0.0
+          },
+          "past_end": {
+            "total": 12,
+            "correct": 12,
+            "answers_emitted": 0,
+            "correct_emitted": 0,
+            "unknown_cases": 12,
+            "unknown_emitted": 0,
+            "abstentions": 12,
+            "accuracy": 1.0,
+            "coverage": 0.0,
+            "selective_accuracy": null,
+            "unknown_false_answer_rate": 0.0
+          },
+          "unseen_entities": {
+            "total": 24,
+            "correct": 24,
+            "answers_emitted": 24,
+            "correct_emitted": 24,
+            "unknown_cases": 0,
+            "unknown_emitted": 0,
+            "abstentions": 0,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "selective_accuracy": 1.0,
+            "unknown_false_answer_rate": null
+          }
+        },
+        "heuristic_confidence_brier_emitted": 0.06086666666666666,
+        "heuristic_confidence_ece_emitted": 0.2466666666666666,
+        "confidence_note": "Reliability diagnostics on emitted answers; heuristic scores are not calibrated probabilities."
+      },
+      "neural": {
+        "seen_correct": 4,
+        "seen": 4,
+        "unseen_correct": 2,
+        "unseen": 2,
+        "choices": 2
+      }
+    },
+    {
+      "seed": 903,
+      "training": {
+        "rows": 12,
+        "tokens": 24,
+        "decoder_target_tokens": 24,
+        "decoder_updates": 25,
+        "lexical_tokens": 180,
+        "replayed_records": 0,
+        "accepted": 12,
+        "ranking_updates": 13,
+        "seconds": 0.355347662999975,
+        "paused": false,
+        "evidence_targets": 0,
+        "composition_targets": 4,
+        "validated_lessons": 12,
+        "paired_turns": 0,
+        "retries": 0
+      },
+      "graph": {
+        "overall": {
+          "total": 72,
+          "correct": 72,
+          "answers_emitted": 36,
+          "correct_emitted": 36,
+          "unknown_cases": 36,
+          "unknown_emitted": 0,
+          "abstentions": 36,
+          "accuracy": 1.0,
+          "coverage": 0.5,
+          "selective_accuracy": 1.0,
+          "unknown_false_answer_rate": 0.0
+        },
+        "groups": {
+          "given_path": {
+            "total": 12,
+            "correct": 12,
+            "answers_emitted": 12,
+            "correct_emitted": 12,
+            "unknown_cases": 0,
+            "unknown_emitted": 0,
+            "abstentions": 0,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "selective_accuracy": 1.0,
+            "unknown_false_answer_rate": null
+          },
+          "missing_link": {
+            "total": 24,
+            "correct": 24,
+            "answers_emitted": 0,
+            "correct_emitted": 0,
+            "unknown_cases": 24,
+            "unknown_emitted": 0,
+            "abstentions": 24,
+            "accuracy": 1.0,
+            "coverage": 0.0,
+            "selective_accuracy": null,
+            "unknown_false_answer_rate": 0.0
+          },
+          "past_end": {
+            "total": 12,
+            "correct": 12,
+            "answers_emitted": 0,
+            "correct_emitted": 0,
+            "unknown_cases": 12,
+            "unknown_emitted": 0,
+            "abstentions": 12,
+            "accuracy": 1.0,
+            "coverage": 0.0,
+            "selective_accuracy": null,
+            "unknown_false_answer_rate": 0.0
+          },
+          "unseen_entities": {
+            "total": 24,
+            "correct": 24,
+            "answers_emitted": 24,
+            "correct_emitted": 24,
+            "unknown_cases": 0,
+            "unknown_emitted": 0,
+            "abstentions": 0,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "selective_accuracy": 1.0,
+            "unknown_false_answer_rate": null
+          }
+        },
+        "heuristic_confidence_brier_emitted": 0.06086666666666666,
+        "heuristic_confidence_ece_emitted": 0.2466666666666666,
+        "confidence_note": "Reliability diagnostics on emitted answers; heuristic scores are not calibrated probabilities."
+      },
+      "neural": {
+        "seen_correct": 4,
+        "seen": 4,
+        "unseen_correct": 2,
+        "unseen": 2,
+        "choices": 2
+      }
+    },
+    {
+      "seed": 1819,
+      "training": {
+        "rows": 12,
+        "tokens": 24,
+        "decoder_target_tokens": 24,
+        "decoder_updates": 25,
+        "lexical_tokens": 180,
+        "replayed_records": 0,
+        "accepted": 12,
+        "ranking_updates": 13,
+        "seconds": 0.3597256010000365,
+        "paused": false,
+        "evidence_targets": 0,
+        "composition_targets": 4,
+        "validated_lessons": 12,
+        "paired_turns": 0,
+        "retries": 0
+      },
+      "graph": {
+        "overall": {
+          "total": 72,
+          "correct": 72,
+          "answers_emitted": 36,
+          "correct_emitted": 36,
+          "unknown_cases": 36,
+          "unknown_emitted": 0,
+          "abstentions": 36,
+          "accuracy": 1.0,
+          "coverage": 0.5,
+          "selective_accuracy": 1.0,
+          "unknown_false_answer_rate": 0.0
+        },
+        "groups": {
+          "given_path": {
+            "total": 12,
+            "correct": 12,
+            "answers_emitted": 12,
+            "correct_emitted": 12,
+            "unknown_cases": 0,
+            "unknown_emitted": 0,
+            "abstentions": 0,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "selective_accuracy": 1.0,
+            "unknown_false_answer_rate": null
+          },
+          "missing_link": {
+            "total": 24,
+            "correct": 24,
+            "answers_emitted": 0,
+            "correct_emitted": 0,
+            "unknown_cases": 24,
+            "unknown_emitted": 0,
+            "abstentions": 24,
+            "accuracy": 1.0,
+            "coverage": 0.0,
+            "selective_accuracy": null,
+            "unknown_false_answer_rate": 0.0
+          },
+          "past_end": {
+            "total": 12,
+            "correct": 12,
+            "answers_emitted": 0,
+            "correct_emitted": 0,
+            "unknown_cases": 12,
+            "unknown_emitted": 0,
+            "abstentions": 12,
+            "accuracy": 1.0,
+            "coverage": 0.0,
+            "selective_accuracy": null,
+            "unknown_false_answer_rate": 0.0
+          },
+          "unseen_entities": {
+            "total": 24,
+            "correct": 24,
+            "answers_emitted": 24,
+            "correct_emitted": 24,
+            "unknown_cases": 0,
+            "unknown_emitted": 0,
+            "abstentions": 0,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "selective_accuracy": 1.0,
+            "unknown_false_answer_rate": null
+          }
+        },
+        "heuristic_confidence_brier_emitted": 0.06086666666666666,
+        "heuristic_confidence_ece_emitted": 0.2466666666666666,
+        "confidence_note": "Reliability diagnostics on emitted answers; heuristic scores are not calibrated probabilities."
+      },
+      "neural": {
+        "seen_correct": 4,
+        "seen": 4,
+        "unseen_correct": 2,
+        "unseen": 2,
+        "choices": 2
+      }
+    }
+  ],
+  "continual": [
+    {
+      "seed": 3407,
+      "width": 32,
+      "replay_rate": 0.0,
+      "before": {
+        "old": {
+          "exact": 2,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 2,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.7018146434566006,
+          "perplexity": 2.01741026822497,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 32,
+          "blocks": 2,
+          "parameters": 61894,
+          "vocabulary": 12,
+          "capacity": 64,
+          "optimizer_steps": 32,
+          "trained_targets": 64,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        }
+      },
+      "after": {
+        "old": {
+          "exact": 0,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 0,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 2.01917920773667,
+          "perplexity": 7.532140073467831,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 32,
+          "blocks": 2,
+          "parameters": 61894,
+          "vocabulary": 20,
+          "capacity": 64,
+          "optimizer_steps": 64,
+          "trained_targets": 128,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        },
+        "new": {
+          "exact": 2,
+          "count": 4
+        }
+      },
+      "lost_exact": 2,
+      "heldout_loss_delta": 1.3173645642800693,
+      "training": [
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.472397065999985,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        },
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.5011034500000733,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        }
+      ]
+    },
+    {
+      "seed": 3407,
+      "width": 32,
+      "replay_rate": 0.25,
+      "before": {
+        "old": {
+          "exact": 2,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 2,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.7018146434566006,
+          "perplexity": 2.01741026822497,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 32,
+          "blocks": 2,
+          "parameters": 61894,
+          "vocabulary": 12,
+          "capacity": 64,
+          "optimizer_steps": 32,
+          "trained_targets": 64,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        }
+      },
+      "after": {
+        "old": {
+          "exact": 2,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 1,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 1.2007533553016856,
+          "perplexity": 3.3226190928157133,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 32,
+          "blocks": 2,
+          "parameters": 61894,
+          "vocabulary": 20,
+          "capacity": 64,
+          "optimizer_steps": 74,
+          "trained_targets": 144,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        },
+        "new": {
+          "exact": 3,
+          "count": 4
+        }
+      },
+      "lost_exact": 0,
+      "heldout_loss_delta": 0.498938711845085,
+      "training": [
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.4828596140000627,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        },
+        {
+          "rows": 32,
+          "tokens": 80,
+          "decoder_target_tokens": 80,
+          "decoder_updates": 42,
+          "lexical_tokens": 192,
+          "replayed_records": 8,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.8492693589998908,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        }
+      ]
+    },
+    {
+      "seed": 3407,
+      "width": 64,
+      "replay_rate": 0.0,
+      "before": {
+        "old": {
+          "exact": 4,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 4,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.23692870862146265,
+          "perplexity": 1.2673507633715657,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 64,
+          "blocks": 2,
+          "parameters": 168326,
+          "vocabulary": 12,
+          "capacity": 64,
+          "optimizer_steps": 32,
+          "trained_targets": 64,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        }
+      },
+      "after": {
+        "old": {
+          "exact": 0,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 0,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 3.064120694946922,
+          "perplexity": 21.41562284033864,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 64,
+          "blocks": 2,
+          "parameters": 168326,
+          "vocabulary": 20,
+          "capacity": 64,
+          "optimizer_steps": 64,
+          "trained_targets": 128,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        },
+        "new": {
+          "exact": 4,
+          "count": 4
+        }
+      },
+      "lost_exact": 4,
+      "heldout_loss_delta": 2.8271919863254595,
+      "training": [
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.4861277950001295,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        },
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.45143222399997285,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        }
+      ]
+    },
+    {
+      "seed": 3407,
+      "width": 64,
+      "replay_rate": 0.25,
+      "before": {
+        "old": {
+          "exact": 4,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 4,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.23692870862146265,
+          "perplexity": 1.2673507633715657,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 64,
+          "blocks": 2,
+          "parameters": 168326,
+          "vocabulary": 12,
+          "capacity": 64,
+          "optimizer_steps": 32,
+          "trained_targets": 64,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        }
+      },
+      "after": {
+        "old": {
+          "exact": 3,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 3,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.5849135126878835,
+          "perplexity": 1.794835748407401,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 64,
+          "blocks": 2,
+          "parameters": 168326,
+          "vocabulary": 20,
+          "capacity": 64,
+          "optimizer_steps": 74,
+          "trained_targets": 144,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        },
+        "new": {
+          "exact": 4,
+          "count": 4
+        }
+      },
+      "lost_exact": 1,
+      "heldout_loss_delta": 0.34798480406642085,
+      "training": [
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.41445077299999866,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        },
+        {
+          "rows": 32,
+          "tokens": 80,
+          "decoder_target_tokens": 80,
+          "decoder_updates": 42,
+          "lexical_tokens": 192,
+          "replayed_records": 8,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.6550561880001169,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        }
+      ]
+    },
+    {
+      "seed": 71,
+      "width": 32,
+      "replay_rate": 0.0,
+      "before": {
+        "old": {
+          "exact": 2,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 2,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.6888156933127902,
+          "perplexity": 1.9913557602279643,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 32,
+          "blocks": 2,
+          "parameters": 61894,
+          "vocabulary": 12,
+          "capacity": 64,
+          "optimizer_steps": 32,
+          "trained_targets": 64,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        }
+      },
+      "after": {
+        "old": {
+          "exact": 0,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 0,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 1.7888835938438206,
+          "perplexity": 5.9827695359039765,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 32,
+          "blocks": 2,
+          "parameters": 61894,
+          "vocabulary": 20,
+          "capacity": 64,
+          "optimizer_steps": 64,
+          "trained_targets": 128,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        },
+        "new": {
+          "exact": 2,
+          "count": 4
+        }
+      },
+      "lost_exact": 2,
+      "heldout_loss_delta": 1.1000679005310303,
+      "training": [
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.38432274599995253,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        },
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.39781642299999476,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        }
+      ]
+    },
+    {
+      "seed": 71,
+      "width": 32,
+      "replay_rate": 0.25,
+      "before": {
+        "old": {
+          "exact": 2,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 2,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.6888156933127902,
+          "perplexity": 1.9913557602279643,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 32,
+          "blocks": 2,
+          "parameters": 61894,
+          "vocabulary": 12,
+          "capacity": 64,
+          "optimizer_steps": 32,
+          "trained_targets": 64,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        }
+      },
+      "after": {
+        "old": {
+          "exact": 0,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 0,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 1.222674883496893,
+          "perplexity": 3.3962601946695883,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 32,
+          "blocks": 2,
+          "parameters": 61894,
+          "vocabulary": 20,
+          "capacity": 64,
+          "optimizer_steps": 74,
+          "trained_targets": 144,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        },
+        "new": {
+          "exact": 2,
+          "count": 4
+        }
+      },
+      "lost_exact": 2,
+      "heldout_loss_delta": 0.5338591901841028,
+      "training": [
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.39925653299997066,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        },
+        {
+          "rows": 32,
+          "tokens": 80,
+          "decoder_target_tokens": 80,
+          "decoder_updates": 42,
+          "lexical_tokens": 192,
+          "replayed_records": 8,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.6114575900001,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        }
+      ]
+    },
+    {
+      "seed": 71,
+      "width": 64,
+      "replay_rate": 0.0,
+      "before": {
+        "old": {
+          "exact": 4,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 4,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.17593916355781403,
+          "perplexity": 1.1923655171682592,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 64,
+          "blocks": 2,
+          "parameters": 168326,
+          "vocabulary": 12,
+          "capacity": 64,
+          "optimizer_steps": 32,
+          "trained_targets": 64,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        }
+      },
+      "after": {
+        "old": {
+          "exact": 0,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 0,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 2.4401561491700363,
+          "perplexity": 11.474832388462966,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 64,
+          "blocks": 2,
+          "parameters": 168326,
+          "vocabulary": 20,
+          "capacity": 64,
+          "optimizer_steps": 64,
+          "trained_targets": 128,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        },
+        "new": {
+          "exact": 4,
+          "count": 4
+        }
+      },
+      "lost_exact": 4,
+      "heldout_loss_delta": 2.2642169856122223,
+      "training": [
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.4298973379998188,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        },
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.44073451999997815,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        }
+      ]
+    },
+    {
+      "seed": 71,
+      "width": 64,
+      "replay_rate": 0.25,
+      "before": {
+        "old": {
+          "exact": 4,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 4,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.17593916355781403,
+          "perplexity": 1.1923655171682592,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 64,
+          "blocks": 2,
+          "parameters": 168326,
+          "vocabulary": 12,
+          "capacity": 64,
+          "optimizer_steps": 32,
+          "trained_targets": 64,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        }
+      },
+      "after": {
+        "old": {
+          "exact": 3,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 3,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.5090015634608278,
+          "perplexity": 1.663629337136326,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 64,
+          "blocks": 2,
+          "parameters": 168326,
+          "vocabulary": 20,
+          "capacity": 64,
+          "optimizer_steps": 74,
+          "trained_targets": 144,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        },
+        "new": {
+          "exact": 4,
+          "count": 4
+        }
+      },
+      "lost_exact": 1,
+      "heldout_loss_delta": 0.3330623999030138,
+      "training": [
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.49157199700016463,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        },
+        {
+          "rows": 32,
+          "tokens": 80,
+          "decoder_target_tokens": 80,
+          "decoder_updates": 42,
+          "lexical_tokens": 192,
+          "replayed_records": 8,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.6947337920000791,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        }
+      ]
+    },
+    {
+      "seed": 903,
+      "width": 32,
+      "replay_rate": 0.0,
+      "before": {
+        "old": {
+          "exact": 3,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 3,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.6936222199437907,
+          "perplexity": 2.000950304465844,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 32,
+          "blocks": 2,
+          "parameters": 61894,
+          "vocabulary": 12,
+          "capacity": 64,
+          "optimizer_steps": 32,
+          "trained_targets": 64,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        }
+      },
+      "after": {
+        "old": {
+          "exact": 0,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 0,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 2.033943834814636,
+          "perplexity": 7.644174349677756,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 32,
+          "blocks": 2,
+          "parameters": 61894,
+          "vocabulary": 20,
+          "capacity": 64,
+          "optimizer_steps": 64,
+          "trained_targets": 128,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        },
+        "new": {
+          "exact": 2,
+          "count": 4
+        }
+      },
+      "lost_exact": 3,
+      "heldout_loss_delta": 1.3403216148708452,
+      "training": [
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.39087603999996645,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        },
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.38114917500001866,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        }
+      ]
+    },
+    {
+      "seed": 903,
+      "width": 32,
+      "replay_rate": 0.25,
+      "before": {
+        "old": {
+          "exact": 3,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 3,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.6936222199437907,
+          "perplexity": 2.000950304465844,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 32,
+          "blocks": 2,
+          "parameters": 61894,
+          "vocabulary": 12,
+          "capacity": 64,
+          "optimizer_steps": 32,
+          "trained_targets": 64,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        }
+      },
+      "after": {
+        "old": {
+          "exact": 2,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 2,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.9845379088465052,
+          "perplexity": 2.676574777088726,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 32,
+          "blocks": 2,
+          "parameters": 61894,
+          "vocabulary": 20,
+          "capacity": 64,
+          "optimizer_steps": 74,
+          "trained_targets": 144,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        },
+        "new": {
+          "exact": 3,
+          "count": 4
+        }
+      },
+      "lost_exact": 1,
+      "heldout_loss_delta": 0.29091568890271446,
+      "training": [
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.3957039970000551,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        },
+        {
+          "rows": 32,
+          "tokens": 80,
+          "decoder_target_tokens": 80,
+          "decoder_updates": 42,
+          "lexical_tokens": 192,
+          "replayed_records": 8,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.6254735420000088,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        }
+      ]
+    },
+    {
+      "seed": 903,
+      "width": 64,
+      "replay_rate": 0.0,
+      "before": {
+        "old": {
+          "exact": 4,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 4,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.20617785621698204,
+          "perplexity": 1.2289717648274043,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 64,
+          "blocks": 2,
+          "parameters": 168326,
+          "vocabulary": 12,
+          "capacity": 64,
+          "optimizer_steps": 32,
+          "trained_targets": 64,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        }
+      },
+      "after": {
+        "old": {
+          "exact": 0,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 0,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 2.867001398921232,
+          "perplexity": 17.58421103142157,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 64,
+          "blocks": 2,
+          "parameters": 168326,
+          "vocabulary": 20,
+          "capacity": 64,
+          "optimizer_steps": 64,
+          "trained_targets": 128,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        },
+        "new": {
+          "exact": 4,
+          "count": 4
+        }
+      },
+      "lost_exact": 4,
+      "heldout_loss_delta": 2.66082354270425,
+      "training": [
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.4336787980000736,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        },
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.42681811900001776,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        }
+      ]
+    },
+    {
+      "seed": 903,
+      "width": 64,
+      "replay_rate": 0.25,
+      "before": {
+        "old": {
+          "exact": 4,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 4,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.20617785621698204,
+          "perplexity": 1.2289717648274043,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 64,
+          "blocks": 2,
+          "parameters": 168326,
+          "vocabulary": 12,
+          "capacity": 64,
+          "optimizer_steps": 32,
+          "trained_targets": 64,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        }
+      },
+      "after": {
+        "old": {
+          "exact": 2,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 2,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.754029927061282,
+          "perplexity": 2.125548585754133,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 64,
+          "blocks": 2,
+          "parameters": 168326,
+          "vocabulary": 20,
+          "capacity": 64,
+          "optimizer_steps": 74,
+          "trained_targets": 144,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        },
+        "new": {
+          "exact": 4,
+          "count": 4
+        }
+      },
+      "lost_exact": 2,
+      "heldout_loss_delta": 0.5478520708443,
+      "training": [
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.441789874000051,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        },
+        {
+          "rows": 32,
+          "tokens": 80,
+          "decoder_target_tokens": 80,
+          "decoder_updates": 42,
+          "lexical_tokens": 192,
+          "replayed_records": 8,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.7063651119999577,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        }
+      ]
+    },
+    {
+      "seed": 1819,
+      "width": 32,
+      "replay_rate": 0.0,
+      "before": {
+        "old": {
+          "exact": 2,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 1,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.7020550704328343,
+          "perplexity": 2.017895366388588,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 32,
+          "blocks": 2,
+          "parameters": 61894,
+          "vocabulary": 12,
+          "capacity": 64,
+          "optimizer_steps": 32,
+          "trained_targets": 64,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        }
+      },
+      "after": {
+        "old": {
+          "exact": 0,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 0,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 2.3651727775904874,
+          "perplexity": 10.645878027772536,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 32,
+          "blocks": 2,
+          "parameters": 61894,
+          "vocabulary": 20,
+          "capacity": 64,
+          "optimizer_steps": 64,
+          "trained_targets": 128,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        },
+        "new": {
+          "exact": 2,
+          "count": 4
+        }
+      },
+      "lost_exact": 2,
+      "heldout_loss_delta": 1.663117707157653,
+      "training": [
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.4152298379999593,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        },
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.423430597000106,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        }
+      ]
+    },
+    {
+      "seed": 1819,
+      "width": 32,
+      "replay_rate": 0.25,
+      "before": {
+        "old": {
+          "exact": 2,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 1,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.7020550704328343,
+          "perplexity": 2.017895366388588,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 32,
+          "blocks": 2,
+          "parameters": 61894,
+          "vocabulary": 12,
+          "capacity": 64,
+          "optimizer_steps": 32,
+          "trained_targets": 64,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        }
+      },
+      "after": {
+        "old": {
+          "exact": 1,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 1,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 1.1032652517751558,
+          "perplexity": 3.013991414846775,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 32,
+          "blocks": 2,
+          "parameters": 61894,
+          "vocabulary": 20,
+          "capacity": 64,
+          "optimizer_steps": 74,
+          "trained_targets": 144,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        },
+        "new": {
+          "exact": 2,
+          "count": 4
+        }
+      },
+      "lost_exact": 1,
+      "heldout_loss_delta": 0.40121018134232145,
+      "training": [
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.389889777999997,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        },
+        {
+          "rows": 32,
+          "tokens": 80,
+          "decoder_target_tokens": 80,
+          "decoder_updates": 42,
+          "lexical_tokens": 192,
+          "replayed_records": 8,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.6357941070000379,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        }
+      ]
+    },
+    {
+      "seed": 1819,
+      "width": 64,
+      "replay_rate": 0.0,
+      "before": {
+        "old": {
+          "exact": 4,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 4,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.1443447840101726,
+          "perplexity": 1.1552823627510347,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 64,
+          "blocks": 2,
+          "parameters": 168326,
+          "vocabulary": 12,
+          "capacity": 64,
+          "optimizer_steps": 32,
+          "trained_targets": 64,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        }
+      },
+      "after": {
+        "old": {
+          "exact": 2,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 2,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 1.394697429095686,
+          "perplexity": 4.033753891407501,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 64,
+          "blocks": 2,
+          "parameters": 168326,
+          "vocabulary": 20,
+          "capacity": 64,
+          "optimizer_steps": 64,
+          "trained_targets": 128,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        },
+        "new": {
+          "exact": 3,
+          "count": 4
+        }
+      },
+      "lost_exact": 2,
+      "heldout_loss_delta": 1.2503526450855134,
+      "training": [
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.46003058300016164,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        },
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.4768955899999128,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        }
+      ]
+    },
+    {
+      "seed": 1819,
+      "width": 64,
+      "replay_rate": 0.25,
+      "before": {
+        "old": {
+          "exact": 4,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 4,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.1443447840101726,
+          "perplexity": 1.1552823627510347,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 64,
+          "blocks": 2,
+          "parameters": 168326,
+          "vocabulary": 12,
+          "capacity": 64,
+          "optimizer_steps": 32,
+          "trained_targets": 64,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        }
+      },
+      "after": {
+        "old": {
+          "exact": 3,
+          "count": 4
+        },
+        "unseen": {
+          "exact": 3,
+          "count": 4
+        },
+        "heldout": {
+          "records": 4,
+          "target_tokens": 8,
+          "oov_targets": 0,
+          "loss": 0.5194597721765604,
+          "perplexity": 1.681119216965137,
+          "method": "heldout teacher-forced word prediction; OOV mapped to unknown",
+          "training_updates": 0
+        },
+        "model": {
+          "architecture": "graph_gru_v3",
+          "width": 64,
+          "blocks": 2,
+          "parameters": 168326,
+          "vocabulary": 20,
+          "capacity": 64,
+          "optimizer_steps": 74,
+          "trained_targets": 144,
+          "history_limit": 64,
+          "anchor_limit": 24,
+          "history_heads": 4,
+          "weight_aware": false,
+          "prefix_contrast": true,
+          "decoder_table": "decoder",
+          "optimizer": "AdamW"
+        },
+        "new": {
+          "exact": 4,
+          "count": 4
+        }
+      },
+      "lost_exact": 1,
+      "heldout_loss_delta": 0.3751149881663878,
+      "training": [
+        {
+          "rows": 32,
+          "tokens": 64,
+          "decoder_target_tokens": 64,
+          "decoder_updates": 32,
+          "lexical_tokens": 192,
+          "replayed_records": 0,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.44354824300012297,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        },
+        {
+          "rows": 32,
+          "tokens": 80,
+          "decoder_target_tokens": 80,
+          "decoder_updates": 42,
+          "lexical_tokens": 192,
+          "replayed_records": 8,
+          "accepted": 0,
+          "ranking_updates": 0,
+          "seconds": 0.6756609510000544,
+          "paused": false,
+          "evidence_targets": 0,
+          "composition_targets": 0,
+          "validated_lessons": 0,
+          "paired_turns": 0,
+          "retries": 0
+        }
+      ]
+    }
+  ],
+  "correction": [
+    {
+      "before": -0.2549753785133362,
+      "after": 0.3125421404838562,
+      "improved": true,
+      "lessons": 1
+    },
+    {
+      "before": -0.46556800603866577,
+      "after": 0.18630950152873993,
+      "improved": true,
+      "lessons": 1
+    },
+    {
+      "before": -0.3531988859176636,
+      "after": 0.19982504844665527,
+      "improved": true,
+      "lessons": 1
+    },
+    {
+      "before": -0.22100186347961426,
+      "after": 0.43688029050827026,
+      "improved": true,
+      "lessons": 1
+    }
+  ]
+}

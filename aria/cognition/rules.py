@@ -8,8 +8,6 @@ from .graph import normalize,name,Graph
 MAX_BODY=3
 MAX_RULES=64
 MAX_CANDIDATES=1024
-MAX_STATES=128
-MAX_OUTPUTS=128
 def triple(t):
  if not isinstance(t,(list,tuple)) or len(t)!=3:raise ValueError("Triple must be [subject, predicate, object]")
  if any(not isinstance(x,(str,int,float,Decimal,bool)) for x in t):raise ValueError("Triple terms must be scalar")
@@ -313,7 +311,7 @@ class RuleBank:
   self.db.execute("""INSERT INTO r6_rules(scope,family,program,status,support,negative_hits,confidence,source) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(scope,family,program) DO UPDATE SET status=excluded.status,support=excluded.support,negative_hits=excluded.negative_hits,confidence=excluded.confidence,source=excluded.source WHERE r6_rules.source='induced'""",(scope,family,js(p),status,support+1,bad,0 if bad else .75,source))
   bump(self.db)
  def active(self,family=None,scope="global",*,predicate=None,_limit=MAX_RULES):
-  if type(_limit) is not int or not 1<=_limit<=MAX_RULES+1:raise ValueError("Invalid rule retrieval budget")
+  if type(_limit) is not int or _limit<1:raise ValueError("Invalid rule retrieval budget")
   where="scope=? AND status='accepted'";args=[normalize(scope)]
   if family is not None:where+=" AND family=?";args.append(name(family))
   order=" ORDER BY confidence DESC,id"
@@ -336,9 +334,29 @@ class RuleBank:
   found=[execute_operator(p["op"],inputs) for _,p,_ in self.active(family,scope) if "op" in p]
   answers={x for x in found if x is not None}
   return next(iter(answers)) if len(answers)==1 else None
+def join_order(body,binding):
+ """Start with known endpoints, independent of the rule's storage order.
+
+ Every successful match binds both terms. Choose remaining atoms using
+ only those guaranteed bindings, never a guessed entity or target label.
+ """
+ known=set(binding)
+ def bound(atom):
+  return sum(t in known or not variable(t) for t in (atom[0],atom[2]))
+ pending=list(reversed(body))
+ while pending:
+  # Stored chains usually already start at the requested end.
+  if not bound(pending[-1]):
+   i=max(range(len(pending)-1,-1,-1),key=lambda j:bound(pending[j]))
+   pending[i],pending[-1]=pending[-1],pending[i]
+  atom=pending.pop()
+  known.update((atom[0],atom[2]))
+  yield atom
+
 class Proof:
  def __init__(self,graph,*,scope="global",depth=4,budget=512,overlay=()):
   self.g=graph;self.scope=normalize(scope);self.depth=max(0,depth);self.remaining=max(1,budget)
+  self.capacity=self.remaining
   self.bank=RuleBank(graph);self._rule_cache={};self._resolution_cache={};self._row_cache={};self._conflict_cache={};self.truncated=False;self.ambiguous=False
   if not isinstance(overlay,(list,tuple)) or len(overlay)>64:raise ValueError("Hypothesis budget")
   self.overlay=[triple(t) for t in overlay]
@@ -346,9 +364,9 @@ class Proof:
  def rules(self):return self.bank.active(scope=self.scope) # legacy introspection only; proof uses per-head lookup
  def _rules_for(self,predicate):
   if predicate not in self._rule_cache:
-   rows=self.bank.active(scope=self.scope,predicate=predicate,_limit=MAX_RULES+1)
-   if len(rows)>MAX_RULES:self.truncated=True
-   self._rule_cache[predicate]=rows[:MAX_RULES]
+   rows=self.bank.active(scope=self.scope,predicate=predicate,_limit=self.capacity+1)
+   if len(rows)>self.capacity:self.truncated=True
+   self._rule_cache[predicate]=rows[:self.capacity]
   return self._rule_cache[predicate]
  def _spend(self):
   if self.remaining<=0:self.truncated=True;return False
@@ -419,14 +437,13 @@ class Proof:
     if old is not None and old!=t[2]:
      ambiguous.add(t[0]);out.pop((t[0],t[1],old),None);return
     values[t[0]]=t[2]
-   if len(out)>=MAX_OUTPUTS and t not in out:self.truncated=True;return
+   if len(out)>=self.capacity and t not in out:self.truncated=True;return
    if t not in out or out[t][0]<quality:out[t]=(quality,trace[:64])
-  base_limit=min(MAX_OUTPUTS,self.remaining+1)
-  base=self.g.matches(predicate,subject,value,self.scope,limit=base_limit)
-  # A capped enumeration can hide competing derivations. An exact match or
-  # known single-valued subject is already bounded by its identity/cardinality.
-  if len(base)>=base_limit and not (subject is not None and (value is not None or one)):
-   self.truncated=True
+  coverage={}
+  base=self.g.matches(predicate,subject,value,self.scope,limit=self.remaining+1,coverage=coverage)
+  if coverage.get("truncated"):self.truncated=True
+  # The lookup itself was charged above. Additional alternatives cost work.
+  self.remaining=max(0,self.remaining-max(0,len(base)-1))
   for a,r,b,c,trace in base:
    retain((a,r,b),c,[{"type":"assertion","evidence":trace}])
   for t in self.overlay:
@@ -446,16 +463,17 @@ class Proof:
       elif x!=z:b=None;break
     if b is None:continue
     states=[(b,1,[])]
-    for atom in p["body"]:
+    for atom in join_order(p["body"],b):
      nxt=[]
      for bound,conf,trace in states:
       if self.remaining<=0:self.truncated=True;break
       aa=apply(atom,bound);a=None if variable(aa[0]) else aa[0];v=None if variable(aa[2]) else aa[2]
       for t,quality,steps in self.solve(aa[1],a,v,depth-1,seen):
        nb=match(atom,t,bound)
-       if nb is not None:nxt.append((nb,min(conf,quality),(trace+steps)[:63]))
-       if len(nxt)>=MAX_STATES:self.truncated=True;break
-      if len(nxt)>=MAX_STATES:break
+       if nb is not None:
+        if len(nxt)>=self.capacity:self.truncated=True;break
+        nxt.append((nb,min(conf,quality),(trace+steps)[:63]))
+      if self.truncated:break
      states=nxt
      if not states:break
     for bound,conf,trace in states:
@@ -471,4 +489,4 @@ class Proof:
   if not visited and ambiguous:self.ambiguous=True
   # Distinguish exhaustion from a fully searched but unsupported result.
   if not out and self.truncated and not visited:self.remaining=0
-  return [(t,c,z) for t,(c,z) in list(out.items())[:MAX_OUTPUTS]]
+  return [(t,c,z) for t,(c,z) in out.items()]

@@ -1,0 +1,9 @@
+{
+  "tasks": ["destination", "package"],
+  "dependencies": [["package", "destination"]],
+  "queries": {
+    "package": {"subject": "Demo sender", "relation": "packs"},
+    "destination": {"subject": {"from_task": "package"}, "relation": "shipped_to"}
+  },
+  "return_task": "destination"
+}

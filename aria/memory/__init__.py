@@ -17,13 +17,19 @@ _CACHE_LIMIT = 32 * 1024**2
 
 
 class Memory:
-    def __init__(self, path):
+    def __init__(self, path, *, readonly=False):
         self._cache = OrderedDict()
         self._cache_bytes = 0
-        self._db = sqlite3.connect(path, isolation_level=None, timeout=30)
+        if readonly:
+            from pathlib import Path
+            path = Path(path).resolve().as_uri() + "?mode=ro"
+        self._db = sqlite3.connect(path, uri=readonly, isolation_level=None, timeout=30)
         try:
             self._db.execute("PRAGMA foreign_keys = ON")
             self.frequency = Frequency(self._db)
+            if readonly:
+                self._db.execute("PRAGMA query_only=ON")
+                return
             self._db.executescript("""
                 CREATE TABLE IF NOT EXISTS edges (
                     source INTEGER NOT NULL REFERENCES words(id),
@@ -89,6 +95,20 @@ class Memory:
             self._cache_bytes += cost
         return ids, types
 
+    def weighted_edges(self, source):
+        """Cache numeric edge weights alongside the transactional adjacency."""
+        ids, types = self.retrieval_edges(source)
+        entry = self._cache.get(source)
+        if entry is not None and len(entry) == 5:
+            return ids, types, entry[4]
+        raw = dict(self.neighbours(source))
+        weights = np.fromiter((raw.get(int(i), 1.) if int(t) < 2 else 1.
+                               for i,t in zip(ids,types)), np.float64, len(ids))
+        if entry is not None and self._cache_bytes + weights.nbytes <= _CACHE_LIMIT:
+            self._cache_bytes += weights.nbytes
+            self._cache[source] = (ids, types, entry[2]+weights.nbytes, entry[3], weights)
+        return ids, types, weights
+
     def close(self):
         self._db.close()
 
@@ -134,7 +154,7 @@ class Memory:
                 if not math.isfinite(delta):
                     raise ValueError("Edge delta must be finite")
                 entry = self._cache.get(source)
-                if entry is not None and (delta <= 0 or not np.any((entry[0] == target) & (entry[1] == 0))):
+                if entry is not None and (len(entry)==5 or delta <= 0 or not np.any((entry[0] == target) & (entry[1] == 0))):
                     self._discard(source)
                 yield source, target, delta
 
@@ -170,15 +190,25 @@ class Memory:
             # Single updates need neither a Python generator nor two vector
             # comparisons over all neighbours. Numeric IDs are sorted.
             if entry is not None:
-                ids, types, _, numeric = entry
+                ids, types, _, numeric = entry[:4]
                 at = int(ids[:numeric].searchsorted(target))
                 if delta <= 0 or at == numeric or ids[at] != target or types[at] != 0:
                     self._discard(source)
+                elif len(entry)==5:
+                    # An existing positive edge remains positive. Keep the
+                    # short adjacency hot, including explicit inhibition rows.
+                    self._db.execute(_UPSERT, (source, target, delta))
+                    weights=entry[4]
+                    weights[at]+=delta
+                    if numeric < len(ids):
+                        weights[numeric:][(ids[numeric:]==target) & (types[numeric:]==1)] = weights[at]
+                    return self._finish_observation(source, target)
             self._db.execute(_UPSERT, (source, target, delta))
         else:
             # A common token can have tens of thousands of outgoing edges.
             # Avoid rebuilding all those Python rows after seeing one new edge.
-            ids, types, cost, numeric = entry
+            ids, types, cost, numeric = entry[:4]
+            weights = entry[4] if len(entry)==5 else None
             at = int(ids[:numeric].searchsorted(target))
             exists = at < numeric and ids[at] == target
             self._discard(source)
@@ -196,8 +226,17 @@ class Memory:
             elif types[at] != kind:
                 types = types.copy()
                 types[at] = kind
+            if weights is not None:
+                if not exists:
+                    weights = np.insert(weights, at, weight)
+                    cost += weights.nbytes
+                else:
+                    weights[at] = weight
+                # Explicit inhibition inherits the numeric edge magnitude.
+                if numeric < len(ids):
+                    weights[numeric:][(ids[numeric:]==target) & (types[numeric:]==1)] = weight
             if self._cache_bytes + cost <= _CACHE_LIMIT:
-                self._cache[source] = ids, types, cost, numeric
+                self._cache[source] = (ids, types, cost, numeric) + (() if weights is None else (weights,))
                 self._cache_bytes += cost
         self._finish_observation(source, target)
 

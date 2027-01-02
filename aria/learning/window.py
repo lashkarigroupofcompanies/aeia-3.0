@@ -1,8 +1,8 @@
 """Batched vocabulary projection for a single truncated-BPTT update.
 
 The first recurrent layer and retrieval advance in stream order. Later layers
-consume the corresponding evidence rows as a unidirectional sequence. A row sees the
-vocabulary size that existed immediately before its own target was registered.
+consume the corresponding evidence rows as a unidirectional sequence. Each row masks later vocabulary growth. A new supervised response label
+is available on its first target, while raw text predicts the unknown class.
 """
 
 import torch

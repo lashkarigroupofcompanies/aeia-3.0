@@ -61,7 +61,13 @@ def _groups(db):
   END""")
  return db.execute("SELECT source,n FROM temp.replay_sizes WHERE n>0 ORDER BY source").fetchall()
 
-def replay_sample(db,stream,offset,num):
+def stream_scope(db,source):
+ parts=source.split(":")
+ if len(parts)!=3 or parts[0]!="r6":return "global"
+ row=db.execute("SELECT scope FROM r6_streams WHERE name=? AND digest=?",parts[1:]).fetchone()
+ return row[0] if row else "global"
+
+def replay_sample(db,stream,offset,num,*,scoped=False,with_keys=False):
  """Rehearse earlier sources fairly, reserving about 20% for current-stream history.
  Stable choices on the same committed DB and batch boundary.
  """
@@ -81,23 +87,40 @@ def replay_sample(db,stream,offset,num):
   plan[stream]=local
  else:
   plan=_quotas(sorted(groups,key=lambda x:_source_order(x[0],seed)),num)
- available=dict(groups);result=[]
+ result=[];scopes=[]
  for source,take in plan.items():
   if not take:continue
-  start=int.from_bytes(_source_order(source,seed)[:8],"big")%available[source]
-  rows=db.execute("SELECT payload FROM r6_replay WHERE source=? ORDER BY key LIMIT ? OFFSET ?",(source,take,start)).fetchall()
-  if len(rows)<take:rows+=db.execute("SELECT payload FROM r6_replay WHERE source=? ORDER BY key LIMIT ?",(source,take-len(rows))).fetchall()
+  start=_source_order(source,seed).hex()
+  rows=db.execute("SELECT payload,key FROM r6_replay WHERE source=? AND key>=? ORDER BY key LIMIT ?",(source,start,take)).fetchall()
+  if len(rows)<take:rows+=db.execute("SELECT payload,key FROM r6_replay WHERE source=? AND key<? ORDER BY key LIMIT ?",(source,start,take-len(rows))).fetchall()
   result.extend(rows)
+  if scoped or with_keys:
+   scopes.extend([stream_scope(db,source)]*len(rows))
  payload=[json.loads(x[0]) for x in result]
- return [tuple(x) if isinstance(x,list) else x for x in payload]
+ records=[tuple(x) if isinstance(x,list) else x for x in payload]
+ if with_keys:return list(zip(scopes,records,(x[1] for x in result)))
+ return list(zip(scopes,records)) if scoped else records
 
-def retain_replay(db,records,stream):
- """Keep distinct records. An optional cap uses per-source bottom hashes."""
+def retain_replay(db,records,stream,*,references=None):
+ """Keep one copy per scope and preserve the source evidence for typed QA."""
  require_tx(db)
+ scope=stream_scope(db,stream)
+ multiple_scopes=scope!="global" or bool(db.execute(
+     "SELECT 1 FROM r6_streams WHERE scope!='global' LIMIT 1").fetchone())
  for record in records:
   payload=js(record);raw=payload.encode("utf-8")
-  key=hashlib.sha256(raw).hexdigest()
+  old=hashlib.sha256(raw).hexdigest()
+  # Preserve the prior sampling order for existing data. An old unscoped
+  # key may belong to any scope, including a non-global one.
+  key=old
+  if multiple_scopes:
+   found=db.execute("SELECT source FROM r6_replay WHERE key=?",(old,)).fetchone()
+   if (stream_scope(db,found[0]) if found else "global")!=scope:
+    key=hashlib.sha256(b"\0scope\0"+js([scope,record]).encode("utf-8")).hexdigest()
   db.execute("INSERT OR IGNORE INTO r6_replay(key,source,payload) VALUES(?,?,?)",(key,stream,payload))
+  if references and record in references:
+   db.executemany("INSERT OR IGNORE INTO r6_replay_evidence VALUES(?,?)",
+                  [(key,ref) for ref in references[record]])
  groups=_groups(db)
  n=sum(x[1] for x in groups)
  if REPLAY_CAP is None:return n
@@ -133,3 +156,66 @@ def batch_stats(db,stream,start,end,rows,accepted,lexical,updates,tokens,targets
  metric(db,stream,"records",rows);metric(db,stream,"accepted",accepted)
  metric(db,stream,"lexical_tokens",lexical);metric(db,stream,"decoder_tokens",tokens)
  metric(db,stream,"decoder_target_tokens",targets);metric(db,stream,"decoder_updates",updates);metric(db,stream,"decoder_replay_records",replayed)
+
+
+def bind_learning(db,stream,context_windows,prompt_windows):
+ """Lock learning settings at a commit boundary, even across a later resume."""
+ policy=(2,context_windows,prompt_windows)
+ row=db.execute("SELECT version,context_windows,prompt_windows FROM r6_learning_policy WHERE stream=?",(stream,)).fetchone()
+ if row is None:
+  db.execute("INSERT INTO r6_learning_policy VALUES(?,?,?,?)",(stream,*policy))
+ elif row!=policy:
+  raise ValueError("Learning policy changed on a partially trained stream")
+
+
+def assertion_current(graph,scope,ref):
+ """Revalidate a typed label by identity, even for opaque or inverse questions."""
+ row=graph.db.execute("""SELECT subject,predicate,object,status,negative,trust,weight
+         FROM r6_assertions WHERE id=? AND scope=?""",(ref,scope)).fetchone()
+ if not row:return False
+ s,p,o,status,negative,trust,weight=row
+ if negative or not trust*weight:return False
+ s,o=graph.canonical(s,scope),graph.canonical(o,scope)
+ z=graph.resolve_ids(s,p,scope,full_evidence=True)
+ if status=="verified":
+  return z["stop"]=="supported" and any(v["id"]==ref and v["weight"]>0 for v in z["trace"])
+ if status!="observed" or z["stop"] in ("conflict","ambiguous"):return False
+ check=dict(id=ref,trust=trust,weight=weight)
+ graph._review_weights([check])
+ if check.get("review_conflict"):return False
+ if z["stop"]=="supported":return o in z["values"]
+ if z["trace"]:return False
+ # Corroboration is needed for weak factual ranking. Observed QA can still
+ # teach language unless the active labels are contradictory.
+ card=graph.db.execute("SELECT cardinality FROM r6_predicates WHERE id=?",(p,)).fetchone()[0]
+ others=graph.db.execute("""SELECT object,negative FROM r6_assertions WHERE scope=? AND
+    subject=? AND predicate=? AND status='observed' AND version IS NULL AND
+    valid_from IS NULL AND valid_to IS NULL AND qualifiers='{}' AND trust*weight>0""",(scope,s,p))
+ for obj,neg in others:
+  same=graph.canonical(obj,scope)==o
+  if (neg and same) or (not neg and not same and card=="one"):return False
+ return True
+
+def rehearsal_allowed(db,record,scope,key=None):
+ """Do not re-teach an answer contradicted by currently resolved evidence."""
+ if isinstance(record,str):return True
+ from .graph import normalize
+ from .query import Engine
+ q,a=record
+ if not q.strip() or not a.strip():return False
+ if key is not None:
+  refs=db.execute("SELECT assertion FROM r6_replay_evidence WHERE key=?",(key,)).fetchall()
+  if refs:
+   from .graph import Graph
+   graph=Graph(db)
+   return any(assertion_current(graph,scope,r[0]) for r in refs)
+ if not db.execute("SELECT 1 FROM r6_assertions WHERE scope=? AND status='verified' LIMIT 1",(scope,)).fetchone():
+  return True
+ e=Engine(db)
+ parsed=e.parse(q,scope)
+ if not parsed or parsed.get("check") is not None or len(parsed["path"])!=1:return True
+ z=e.ask(parsed,scope,allow_observed=False)
+ if z["stop"] in ("ambiguous","conflict","budget"):return False
+ if z["stop"]=="supported":
+  return normalize(a) in {normalize(x) for x in z.get("labels",[z["answer"]])}
+ return not z.get("trace")

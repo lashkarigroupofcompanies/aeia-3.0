@@ -105,7 +105,7 @@ class Block(nn.Module):
 
 
 class Learner(nn.Module):
-    def __init__(self, memory, *, blocks=None, width=32, devices=("cpu",), lr=0.05, architecture=None, history_limit=64, anchor_limit=24):
+    def __init__(self, memory, *, blocks=None, width=32, devices=("cpu",), lr=0.05, architecture=None, history_limit=64, anchor_limit=24, history_heads=1):
         super().__init__()
         self.engine = "auto"
         self.memory = memory
@@ -141,6 +141,12 @@ class Learner(nn.Module):
         self.width = saved.get("width", width)
         if self.width < 32:
             raise ValueError("Minimum feature width is 32")
+        self.history_heads = saved.get("history_heads", 1 if saved else history_heads)
+        if type(self.history_heads) is not int or self.history_heads < 1 or self.width % self.history_heads:
+            raise ValueError("History heads must divide decoder width")
+        # Preserve the forward pass of older checkpoints on reload.
+        self.prefix_contrast = saved.get("prefix_contrast",
+                                         not saved and self.modern and self.history_heads > 1)
         self.lr = saved.get("lr", lr)
         self.last_id = self.db.execute(
             "SELECT coalesce(max(id),0) FROM words"
@@ -154,7 +160,7 @@ class Learner(nn.Module):
             for i in range(depth)
         )
         self.spelling = Spelling().to(devices[0])
-        self.history_gain = nn.Parameter(self.words.weight.new_full((), .1 if self.modern else 0.))
+        self.history_gain = nn.Parameter(self.words.weight.new_full((), (.4 if self.history_heads>1 else .1) if self.modern else 0.))
         if self.modern:
             self.surface_project = nn.Linear(32, self.width, bias=False, device=devices[0])
             self.spelling_project = nn.Linear(self.width, 32, bias=False, device=devices[0])
@@ -296,8 +302,8 @@ class Learner(nn.Module):
         if self.modern:
             payload.update(architecture=self.architecture, optimizer=self.optimizer.state_dict(),
                            optimizer_steps=self.optimizer_steps, trained_targets=self.trained_targets,
-                           history_limit=self.history_limit, anchor_limit=self.anchor_limit,
-                           r6_weighted=self.r6_weighted)
+                           history_limit=self.history_limit, anchor_limit=self.anchor_limit, history_heads=self.history_heads,
+                           r6_weighted=self.r6_weighted,prefix_contrast=self.prefix_contrast)
         self._checkpoint_signature = save(self.db,payload,self._checkpoint_signature,modern=self.modern)
 
     def info(self):
@@ -305,8 +311,8 @@ class Learner(nn.Module):
                     parameters=sum(p.numel() for p in self.parameters()), vocabulary=self.last_id,
                     capacity=self.words.num_embeddings, optimizer_steps=self.optimizer_steps,
                     trained_targets=self.trained_targets, history_limit=self.history_limit,
-                    anchor_limit=self.anchor_limit, weight_aware=self.r6_weighted,
-                    decoder_table="decoder", optimizer="AdamW" if self.modern else "SGD")
+                    anchor_limit=self.anchor_limit, history_heads=self.history_heads, weight_aware=self.r6_weighted,
+                    prefix_contrast=self.prefix_contrast,decoder_table="decoder", optimizer="AdamW" if self.modern else "SGD")
 
     def advance_anchors(self,anchors,source):
         if not source:return anchors
@@ -315,7 +321,11 @@ class Learner(nn.Module):
 
     def keep_history(self,history,new):
         values=(*history,*(new if isinstance(new,(tuple,list)) else (new,)))
-        return values[-self.history_limit:] if self.modern else values
+        if not self.modern or len(values) <= self.history_limit:
+            return values
+        # Retain a small prefix for instruction cues, and a sliding recent tail.
+        prefix = min(8, self.history_limit // 8) if self.history_heads > 1 else 0
+        return values[:prefix] + values[-(self.history_limit-prefix):]
 
     def history_feature(self,state):
         return state if self.modern else state[:32]
@@ -327,9 +337,28 @@ class Learner(nn.Module):
         if not occurrences:return word
         past=torch.stack(occurrences)
         if self.modern:
-            scores=past @ self.history_query(word) / math.sqrt(self.width)
-            recalled=scores.softmax(0) @ past
-            return word+self.history_gain*torch.sigmoid(self.history_gate(torch.cat((word,recalled))))*recalled
+            heads = self.history_heads
+            if heads == 1:
+                scores=past @ self.history_query(word) / math.sqrt(self.width)
+                recalled=scores.softmax(0) @ past
+            else:
+                # Independent feature subspaces with no additional decoder.
+                size = self.width // heads
+                keys = past.reshape(-1,heads,size).transpose(0,1)
+                query = self.history_query(word).reshape(heads,size,1)
+                scores = torch.bmm(keys,query)/math.sqrt(size)
+                recalled = torch.bmm(scores.softmax(1).transpose(1,2),keys).reshape(-1)
+            gate=torch.sigmoid(self.history_gate(torch.cat((word,recalled))))
+            if heads > 1:
+                out=word+self.history_gain*(gate*recalled+(1-gate)*past[-1])
+                if self.prefix_contrast and len(occurrences)>8:
+                    # Common repeated content otherwise drowns out the initial
+                    # instruction. Contrast the opening states with the causal
+                    # history mean, sharing the learned gain and the same GRU.
+                    cue=past[:4].mean(0)-past.mean(0)
+                    out=out+self.history_gain*F.layer_norm(cue,(self.width,))
+                return out
+            return word+self.history_gain*gate*recalled
         scores=past @ word[:32] / math.sqrt(32)
         recalled=scores.softmax(0) @ past
         if self.width!=32:recalled=F.pad(recalled,(0,self.width-32))
@@ -343,7 +372,8 @@ class Learner(nn.Module):
         if getattr(self, "r6_weighted", False):
             from ..cognition.weighted import lexical_paths
             scores = _scores if _scores is not None else (self.words.weight[:self.last_id + 1] @ context).detach().cpu().numpy()
-            return lexical_paths(self.memory, anchors, scores, budget=budget)
+            return lexical_paths(self.memory, anchors, scores, budget=budget,
+                                 depth=getattr(self, 'lexical_depth', 2))
         from bisect import bisect_right
 
         kinds = ("sequence", "inhibits", "bridge")
@@ -437,7 +467,7 @@ class Learner(nn.Module):
                 )
         return word
 
-    def step(self, source, states=None, surface=None, *, _batch=None):
+    def step(self, source, states=None, surface=None, *, _batch=None, _features=False):
         hidden, anchors, occurrences = states if states else ([], (), ())
         anchors=self.advance_anchors(anchors,source)
         word=self._source_input(source,surface,_batch)
@@ -480,7 +510,7 @@ class Learner(nn.Module):
         final = word.to(self.words.weight.device)
         logits = (
             final
-            if _batch is not None
+            if _batch is not None or _features
             else self.words.weight[: self.last_id + 1] @ final
         )
         return (
@@ -496,22 +526,42 @@ class Learner(nn.Module):
 
         return train_record(self, raw, stream, byte, jsonl, window)
 
-    def train_document(self, tokens, window=32, *, answer_only=False, observe=True):
+    def train_document(self, tokens, window=32, *, answer_only=False, observe=True, context_windows=1, prompt_windows=4, defer_loss=False):
         if not self.db.in_transaction or window < 1:
             raise ValueError("Training requires an active batch and a positive window")
         states = previous = lexical_anchor = pending_negative = None
         losses = []
         total = count = active = 0
         replying = not answer_only
-        # Modern QA needs a gradient path from the question to its first
-        # supervised answer token. Extend prompt-only BPTT at most 4x
-        # (32 -> 128), without lengthening text, R5 or later answer windows.
-        # The cap also follows the reduced window during an OOM retry.
+        if any(type(n) is not int or n<1 for n in (context_windows,prompt_windows)):
+            raise ValueError("Context multipliers must be positive integers")
         answer_started = False
-        prompt_cap = 4 * window if self.modern and answer_only else window
+        base = window
+        if self.modern and not answer_only:
+            window *= context_windows
+        prompt_cap = prompt_windows*base if self.modern and answer_only else window
+        # Avoid detaching a prompt in the middle of a vocabulary resize.
+        # Reserve capacity only. New IDs still appear after their prediction.
+        if self.modern and answer_only and observe and isinstance(tokens,(list,tuple)):
+            if self.last_id + len(tokens) >= self.words.num_embeddings:
+                unseen = sum(self.memory.frequency.lookup(t) is None for t in set(tokens))
+                self.ensure_capacity(self.last_id + unseen)
+
+        # Align the last prompt chunk with the first supervised answer.
+        # Otherwise a REPLY exactly on a truncation boundary disconnects
+        # every prompt input from the first answer loss. Production records
+        # are lists. A true streaming iterator retains its online schedule.
+        first_prompt = prompt_cap
+        if self.modern and answer_only and isinstance(tokens,(list,tuple)) and REPLY in tokens:
+            distance = tokens.index(REPLY) + 1
+            if distance > prompt_cap:
+                first_prompt = distance % prompt_cap or prompt_cap
 
         def training_limit():
-            return window if answer_started else prompt_cap
+            return window if answer_started else first_prompt
+
+        def scalar(loss):
+            return loss.detach() if defer_loss else loss.detach().item()
 
         if self.engine not in ("reference", "auto", "window", "stream"):
             raise ValueError("Unknown training engine")
@@ -528,7 +578,8 @@ class Learner(nn.Module):
         previous_surface = None
 
         def update():
-            nonlocal batch, total, states, active
+            nonlocal batch, total, states, active, first_prompt
+            first_prompt = prompt_cap
             self.optimizer.zero_grad(set_to_none=True)
             if batch is None:
                 parts=[x for x in losses if x is not None]
@@ -543,7 +594,7 @@ class Learner(nn.Module):
                 if value is not None:
                     (value / max(1,active)).backward()
                     batch.merge(self.words.weight)
-                    total += value.detach().item()
+                    total += scalar(value)
                 batch = window_type()
             if active:
                 nn.utils.clip_grad_norm_(self.parameters(), 1.0, error_if_nonfinite=True)
@@ -570,7 +621,7 @@ class Learner(nn.Module):
             while True:
                 # Preserve the ordinary feature batch size until the actual
                 # prompt extension crosses a normal window boundary.
-                remaining = window - len(losses)
+                remaining = min(window,training_limit()) - len(losses)
                 if remaining <= 0:
                     remaining = training_limit() - len(losses)
                 chunk = list(islice(iterator, min(64, remaining)))
@@ -600,12 +651,20 @@ class Learner(nn.Module):
                 states = update()
             if target is None:
                 self.ensure_capacity(self.last_id + 1)
+            # With a supervised response the target is a labelled class. Keep
+            # its identity out of retrieval and the hidden state, then allow
+            # the loss to train that class on its very first occurrence.
+            first_label = self.modern and answer_only and replying and target is None and previous is not None
             if previous is not None:
                 if batch is None:
-                    logits, states, _, _ = self.step(previous, states)
-                    loss = F.cross_entropy(logits[None], logits.new_tensor([target or 0], dtype=torch.long)) if replying else None
+                    if first_label:
+                        hidden, states, _, _ = self.step(previous, states, _features=True)
+                        loss = None
+                    else:
+                        logits, states, _, _ = self.step(previous, states)
+                        loss = F.cross_entropy(logits[None], logits.new_tensor([target or 0], dtype=torch.long)) if replying else None
                     losses.append(loss)
-                    if loss is not None:total += loss.detach().item()
+                    if loss is not None:total += scalar(loss)
                 elif stream:
                     word = self._source_input(previous, previous_surface, batch)
                     batch.queue(word, previous, target, self.last_id + 1, supervise=replying)
@@ -635,19 +694,28 @@ class Learner(nn.Module):
                     if previous is None:
                         losses.append(spelling_loss)
                         if batch is None:
-                            total += spelling_loss.detach().item()
+                            total += scalar(spelling_loss)
                         count += 1;active += 1
                     else:
                         losses[-1] = (
                             spelling_loss
-                            if batch is not None
+                            if batch is not None or first_label
                             else losses[-1] + spelling_loss
                         )
                         if batch is None:
-                            total += spelling_loss.detach().item()
+                            total += scalar(spelling_loss)
                     self.spelling_ready = True
                 target = self.memory.frequency.encode([token])[0]
                 self.last_id = target
+                if first_label:
+                    if batch is None:
+                        logits = self.words.weight[:target+1] @ hidden
+                        ce = F.cross_entropy(logits[None],logits.new_tensor([target],dtype=torch.long))
+                        losses[-1] = ce if losses[-1] is None else losses[-1] + ce
+                        total += scalar(ce)
+                    else:
+                        batch.targets[-1] = target
+                        batch.sizes[-1] = target+1
             if observe and previous is not None:
                 if stream:
                     batch.observe(self.memory, previous, target)

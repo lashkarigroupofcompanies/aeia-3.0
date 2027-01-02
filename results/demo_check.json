@@ -1,0 +1,294 @@
+{
+  "first": {
+    "rows": 5,
+    "tokens": 18,
+    "decoder_target_tokens": 18,
+    "decoder_updates": 6,
+    "lexical_tokens": 53,
+    "replayed_records": 0,
+    "accepted": 2,
+    "ranking_updates": 1,
+    "seconds": 0.18353521500000625,
+    "paused": true,
+    "evidence_targets": 1,
+    "composition_targets": 0,
+    "validated_lessons": 1,
+    "paired_turns": 0,
+    "blocked_qa": 0,
+    "retries": 0
+  },
+  "resume": {
+    "rows": 3,
+    "tokens": 4,
+    "decoder_target_tokens": 4,
+    "decoder_updates": 6,
+    "lexical_tokens": 34,
+    "replayed_records": 0,
+    "accepted": 3,
+    "ranking_updates": 4,
+    "seconds": 0.08732424099991931,
+    "paused": false,
+    "evidence_targets": 2,
+    "composition_targets": 1,
+    "validated_lessons": 2,
+    "paired_turns": 0,
+    "blocked_qa": 0,
+    "retries": 0
+  },
+  "again": {
+    "rows": 0,
+    "tokens": 0,
+    "decoder_target_tokens": 0,
+    "decoder_updates": 0,
+    "lexical_tokens": 0,
+    "replayed_records": 0,
+    "accepted": 0,
+    "ranking_updates": 0,
+    "seconds": 6.490900000244437e-05,
+    "paused": false,
+    "evidence_targets": 0,
+    "composition_targets": 0,
+    "validated_lessons": 0,
+    "paired_turns": 0,
+    "blocked_qa": 0,
+    "retries": 0
+  },
+  "check": {
+    "overall": {
+      "total": 2,
+      "correct": 2,
+      "answers_emitted": 1,
+      "correct_emitted": 1,
+      "unknown_cases": 1,
+      "unknown_emitted": 0,
+      "abstentions": 1,
+      "accuracy": 1.0,
+      "coverage": 0.5,
+      "selective_accuracy": 1.0,
+      "unknown_false_answer_rate": 0.0
+    },
+    "groups": {
+      "missing": {
+        "total": 1,
+        "correct": 1,
+        "answers_emitted": 0,
+        "correct_emitted": 0,
+        "unknown_cases": 1,
+        "unknown_emitted": 0,
+        "abstentions": 1,
+        "accuracy": 1.0,
+        "coverage": 0.0,
+        "selective_accuracy": null,
+        "unknown_false_answer_rate": 0.0
+      },
+      "transfer": {
+        "total": 1,
+        "correct": 1,
+        "answers_emitted": 1,
+        "correct_emitted": 1,
+        "unknown_cases": 0,
+        "unknown_emitted": 0,
+        "abstentions": 0,
+        "accuracy": 1.0,
+        "coverage": 1.0,
+        "selective_accuracy": 1.0,
+        "unknown_false_answer_rate": null
+      }
+    },
+    "heuristic_confidence_brier_emitted": 0.11111111111111113,
+    "heuristic_confidence_ece_emitted": 0.33333333333333337,
+    "confidence_note": "Reliability diagnostics on emitted answers; heuristic scores are not calibrated probabilities.",
+    "items": [
+      {
+        "id": 0,
+        "category": "transfer",
+        "expected": "Valley",
+        "expected_stop": null,
+        "actual": "Valley",
+        "stop": "supported",
+        "correct": true,
+        "method": "structured reasoning",
+        "confidence": 0.6666666666666666
+      },
+      {
+        "id": 1,
+        "category": "missing",
+        "expected": null,
+        "expected_stop": "unknown",
+        "actual": "",
+        "stop": "unknown",
+        "correct": true,
+        "method": "abstain",
+        "confidence": 0
+      }
+    ]
+  },
+  "plan": {
+    "answer": "Valley",
+    "stop": "supported",
+    "method": "checked query plan",
+    "confidence": 0.76,
+    "trace": [],
+    "plan": [
+      "package",
+      "destination"
+    ],
+    "steps": [
+      {
+        "task": "package",
+        "stop": "supported",
+        "method": "structured reasoning"
+      },
+      {
+        "task": "destination",
+        "stop": "supported",
+        "method": "structured reasoning"
+      }
+    ],
+    "return_task": "destination",
+    "deliberation": [
+      {
+        "pass_number": 1,
+        "stage": "direct facts",
+        "budget": 85,
+        "stop": "supported",
+        "answer": "Valley",
+        "confidence": 0.76
+      },
+      {
+        "pass_number": 2,
+        "stage": "shallow proof",
+        "budget": 170,
+        "stop": "supported",
+        "answer": "Valley",
+        "confidence": 0.76
+      },
+      {
+        "pass_number": 3,
+        "stage": "expanded proof",
+        "budget": 256,
+        "stop": "supported",
+        "answer": "Valley",
+        "confidence": 0.76
+      },
+      {
+        "pass_number": 4,
+        "stage": "deeper proof",
+        "budget": 341,
+        "stop": "supported",
+        "answer": "Valley",
+        "confidence": 0.76
+      },
+      {
+        "pass_number": 5,
+        "stage": "conflict check",
+        "budget": 426,
+        "stop": "supported",
+        "answer": "Valley",
+        "confidence": 0.76
+      },
+      {
+        "pass_number": 6,
+        "stage": "full budget",
+        "budget": 512,
+        "stop": "supported",
+        "answer": "Valley",
+        "confidence": 0.76
+      }
+    ],
+    "verified": true
+  },
+  "decoder": {
+    "architecture": "graph_gru_v3",
+    "width": 32,
+    "blocks": 2,
+    "optimizer_steps": 12,
+    "trained_targets": 22,
+    "history_heads": 4,
+    "prefix_contrast": true,
+    "weight_aware": true
+  },
+  "hybrid": {
+    "answer": "Valley",
+    "stop": "supported",
+    "method": "structured reasoning",
+    "confidence": 0.6666666666666666,
+    "trace": [
+      {
+        "type": "assertion",
+        "evidence": [
+          {
+            "id": 2,
+            "object": 4,
+            "negative": 0,
+            "trust": 0.95,
+            "weight": 0.8,
+            "status": "verified",
+            "source": "demo lessons",
+            "version": null,
+            "valid_from": null,
+            "valid_to": null,
+            "qualifiers": "{}",
+            "excerpt": "",
+            "stream": "r6:demo_joint:166fee6c0643995d48dab0131309eccebc32f2ae706dd0e9b88e0890a590eb73",
+            "byte": 777
+          }
+        ]
+      },
+      {
+        "type": "assertion",
+        "evidence": [
+          {
+            "id": 3,
+            "object": 5,
+            "negative": 0,
+            "trust": 0.95,
+            "weight": 0.8,
+            "status": "verified",
+            "source": "demo lessons",
+            "version": null,
+            "valid_from": null,
+            "valid_to": null,
+            "qualifiers": "{}",
+            "excerpt": "",
+            "stream": "r6:demo_joint:166fee6c0643995d48dab0131309eccebc32f2ae706dd0e9b88e0890a590eb73",
+            "byte": 852
+          }
+        ]
+      },
+      {
+        "type": "rule",
+        "id": 1,
+        "program": {
+          "body": [
+            [
+              "$0",
+              "packs",
+              "$1"
+            ],
+            [
+              "$1",
+              "shipped_to",
+              "$2"
+            ]
+          ],
+          "head": [
+            "$0",
+            "sends_to",
+            "$2"
+          ]
+        }
+      }
+    ],
+    "labels": [
+      "Valley"
+    ],
+    "hypothetical": false,
+    "neural": {
+      "rule_cosines": {
+        "1": -0.1638578623533249
+      }
+    }
+  },
+  "sha256": "a7189f8a58529f1e225d1c0616630a79321493d5f3a9d9e33ab83686d830cd0d"
+}

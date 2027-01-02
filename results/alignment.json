@@ -1,0 +1,166 @@
+{
+  "torch": "2.16.0+cpu",
+  "devices": "cpu",
+  "runs": [
+    {
+      "seed": 3407,
+      "measurements": [
+        {
+          "steps": 0,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 0.125,
+          "oov_or_missing": 0
+        },
+        {
+          "steps": 1,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 0.25,
+          "oov_or_missing": 0
+        },
+        {
+          "steps": 4,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 1.0,
+          "oov_or_missing": 0
+        },
+        {
+          "steps": 8,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 1.0,
+          "oov_or_missing": 0
+        },
+        {
+          "steps": 16,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 1.0,
+          "oov_or_missing": 0
+        }
+      ]
+    },
+    {
+      "seed": 71,
+      "measurements": [
+        {
+          "steps": 0,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 0.125,
+          "oov_or_missing": 0
+        },
+        {
+          "steps": 1,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 0.5,
+          "oov_or_missing": 0
+        },
+        {
+          "steps": 4,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 0.875,
+          "oov_or_missing": 0
+        },
+        {
+          "steps": 8,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 1.0,
+          "oov_or_missing": 0
+        },
+        {
+          "steps": 16,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 1.0,
+          "oov_or_missing": 0
+        }
+      ]
+    },
+    {
+      "seed": 903,
+      "measurements": [
+        {
+          "steps": 0,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 0.25,
+          "oov_or_missing": 0
+        },
+        {
+          "steps": 1,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 0.375,
+          "oov_or_missing": 0
+        },
+        {
+          "steps": 4,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 0.875,
+          "oov_or_missing": 0
+        },
+        {
+          "steps": 8,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 1.0,
+          "oov_or_missing": 0
+        },
+        {
+          "steps": 16,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 1.0,
+          "oov_or_missing": 0
+        }
+      ]
+    },
+    {
+      "seed": 1819,
+      "measurements": [
+        {
+          "steps": 0,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 0.125,
+          "oov_or_missing": 0
+        },
+        {
+          "steps": 1,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 0.25,
+          "oov_or_missing": 0
+        },
+        {
+          "steps": 4,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 0.875,
+          "oov_or_missing": 0
+        },
+        {
+          "steps": 8,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 1.0,
+          "oov_or_missing": 0
+        },
+        {
+          "steps": 16,
+          "language_targets": 0,
+          "evaluated": 8,
+          "accuracy": 1.0,
+          "oov_or_missing": 0
+        }
+      ]
+    }
+  ]
+}

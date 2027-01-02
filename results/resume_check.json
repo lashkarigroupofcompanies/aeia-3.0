@@ -1,0 +1,60 @@
+{
+  "source": "Previous Joint Learning ZIP, synthetic partial checkpoint",
+  "source_unchanged": true,
+  "before": {
+    "architecture": "graph_gru_v3",
+    "width": 64,
+    "blocks": 3,
+    "optimizer_steps": 2,
+    "trained_targets": 11,
+    "history_heads": 1,
+    "prefix_contrast": false,
+    "weight_aware": true
+  },
+  "first_resume": {
+    "rows": 2,
+    "tokens": 12,
+    "decoder_target_tokens": 12,
+    "decoder_updates": 2,
+    "lexical_tokens": 19,
+    "replayed_records": 0,
+    "accepted": 0,
+    "ranking_updates": 0,
+    "seconds": 1.6475529630000665,
+    "paused": false,
+    "evidence_targets": 0,
+    "composition_targets": 0,
+    "validated_lessons": 0,
+    "paired_turns": 1,
+    "blocked_qa": 0,
+    "retries": 0
+  },
+  "second_resume": {
+    "rows": 0,
+    "tokens": 0,
+    "decoder_target_tokens": 0,
+    "decoder_updates": 0,
+    "lexical_tokens": 0,
+    "replayed_records": 0,
+    "accepted": 0,
+    "ranking_updates": 0,
+    "seconds": 8.12759999462287e-05,
+    "paused": false,
+    "evidence_targets": 0,
+    "composition_targets": 0,
+    "validated_lessons": 0,
+    "paired_turns": 0,
+    "blocked_qa": 0,
+    "retries": 0
+  },
+  "after": {
+    "architecture": "graph_gru_v3",
+    "width": 64,
+    "blocks": 3,
+    "optimizer_steps": 4,
+    "trained_targets": 23,
+    "history_heads": 1,
+    "prefix_contrast": false,
+    "weight_aware": true
+  }
+}

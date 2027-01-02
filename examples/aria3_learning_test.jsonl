@@ -1,0 +1,2 @@
+{"category":"transfer","query":{"subject":"Demo sender","relation":"sends_to"},"expected":"Valley","scope":"demo"}
+{"category":"missing","query":{"subject":"Demo stranger","relation":"sends_to"},"expected_stop":"unknown","scope":"demo"}

@@ -1,0 +1,390 @@
+{
+  "devices": "cpu",
+  "torch": "2.16.0+cpu",
+  "runs": [
+    {
+      "seed": 463,
+      "corrections": [
+        {
+          "prior": "River Bay",
+          "expected": "River",
+          "before": "River Bay",
+          "after": "River",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "West",
+          "expected": "West Point",
+          "before": "West",
+          "after": "West Point",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "Lake of Ash",
+          "expected": "Lake of Gold",
+          "before": "",
+          "after": "Lake of Gold",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "Black Hill",
+          "expected": "Blue Hill",
+          "before": "Black Hill",
+          "after": "Blue Hill",
+          "exact": true,
+          "lessons": 1
+        }
+      ],
+      "emotion": {
+        "lessons": 48,
+        "seen": {
+          "exact": 6,
+          "count": 8
+        },
+        "held": {
+          "exact": 6,
+          "count": 8
+        }
+      }
+    },
+    {
+      "seed": 947,
+      "corrections": [
+        {
+          "prior": "River Bay",
+          "expected": "River",
+          "before": "River Bay",
+          "after": "River",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "West",
+          "expected": "West Point",
+          "before": "West",
+          "after": "West Point",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "Lake of Ash",
+          "expected": "Lake of Gold",
+          "before": "Lake of Ash",
+          "after": "Lake of Gold",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "Black Hill",
+          "expected": "Blue Hill",
+          "before": "Black Hill",
+          "after": "Blue Hill",
+          "exact": true,
+          "lessons": 1
+        }
+      ],
+      "emotion": {
+        "lessons": 48,
+        "seen": {
+          "exact": 6,
+          "count": 8
+        },
+        "held": {
+          "exact": 6,
+          "count": 8
+        }
+      }
+    },
+    {
+      "seed": 1873,
+      "corrections": [
+        {
+          "prior": "River Bay",
+          "expected": "River",
+          "before": "River",
+          "after": "River",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "West",
+          "expected": "West Point",
+          "before": "West",
+          "after": "West Point",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "Lake of Ash",
+          "expected": "Lake of Gold",
+          "before": "Lake",
+          "after": "Lake of Gold",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "Black Hill",
+          "expected": "Blue Hill",
+          "before": "Black Hill",
+          "after": "Blue Hill",
+          "exact": true,
+          "lessons": 1
+        }
+      ],
+      "emotion": {
+        "lessons": 48,
+        "seen": {
+          "exact": 6,
+          "count": 8
+        },
+        "held": {
+          "exact": 6,
+          "count": 8
+        }
+      }
+    },
+    {
+      "seed": 2909,
+      "corrections": [
+        {
+          "prior": "River Bay",
+          "expected": "River",
+          "before": "River Bay",
+          "after": "River",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "West",
+          "expected": "West Point",
+          "before": "West",
+          "after": "West Point",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "Lake of Ash",
+          "expected": "Lake of Gold",
+          "before": "Lake of Ash",
+          "after": "Lake of Gold",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "Black Hill",
+          "expected": "Blue Hill",
+          "before": "Black Hill",
+          "after": "Blue Hill",
+          "exact": true,
+          "lessons": 1
+        }
+      ],
+      "emotion": {
+        "lessons": 48,
+        "seen": {
+          "exact": 8,
+          "count": 8
+        },
+        "held": {
+          "exact": 8,
+          "count": 8
+        }
+      }
+    },
+    {
+      "seed": 4069,
+      "corrections": [
+        {
+          "prior": "River Bay",
+          "expected": "River",
+          "before": "River Bay",
+          "after": "River",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "West",
+          "expected": "West Point",
+          "before": "West",
+          "after": "West Point",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "Lake of Ash",
+          "expected": "Lake of Gold",
+          "before": "Lake of Ash",
+          "after": "Lake of Gold",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "Black Hill",
+          "expected": "Blue Hill",
+          "before": "Black Hill",
+          "after": "Blue Hill",
+          "exact": true,
+          "lessons": 1
+        }
+      ],
+      "emotion": {
+        "lessons": 48,
+        "seen": {
+          "exact": 4,
+          "count": 8
+        },
+        "held": {
+          "exact": 4,
+          "count": 8
+        }
+      }
+    },
+    {
+      "seed": 5099,
+      "corrections": [
+        {
+          "prior": "River Bay",
+          "expected": "River",
+          "before": "River Bay",
+          "after": "River",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "West",
+          "expected": "West Point",
+          "before": "West",
+          "after": "West Point",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "Lake of Ash",
+          "expected": "Lake of Gold",
+          "before": "Lake of Ash",
+          "after": "Lake of Gold",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "Black Hill",
+          "expected": "Blue Hill",
+          "before": "Black Hill",
+          "after": "Blue Hill",
+          "exact": true,
+          "lessons": 1
+        }
+      ],
+      "emotion": {
+        "lessons": 48,
+        "seen": {
+          "exact": 8,
+          "count": 8
+        },
+        "held": {
+          "exact": 8,
+          "count": 8
+        }
+      }
+    },
+    {
+      "seed": 7001,
+      "corrections": [
+        {
+          "prior": "River Bay",
+          "expected": "River",
+          "before": "River",
+          "after": "River",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "West",
+          "expected": "West Point",
+          "before": "West",
+          "after": "West Point",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "Lake of Ash",
+          "expected": "Lake of Gold",
+          "before": "Lake of Ash",
+          "after": "Lake of Gold",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "Black Hill",
+          "expected": "Blue Hill",
+          "before": "Black Hill",
+          "after": "Blue Hill",
+          "exact": true,
+          "lessons": 1
+        }
+      ],
+      "emotion": {
+        "lessons": 48,
+        "seen": {
+          "exact": 8,
+          "count": 8
+        },
+        "held": {
+          "exact": 8,
+          "count": 8
+        }
+      }
+    },
+    {
+      "seed": 9001,
+      "corrections": [
+        {
+          "prior": "River Bay",
+          "expected": "River",
+          "before": "River",
+          "after": "River",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "West",
+          "expected": "West Point",
+          "before": "West",
+          "after": "West Point",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "Lake of Ash",
+          "expected": "Lake of Gold",
+          "before": "Lake of",
+          "after": "Lake of Gold",
+          "exact": true,
+          "lessons": 1
+        },
+        {
+          "prior": "Black Hill",
+          "expected": "Blue Hill",
+          "before": "Black",
+          "after": "Blue Hill",
+          "exact": true,
+          "lessons": 1
+        }
+      ],
+      "emotion": {
+        "lessons": 48,
+        "seen": {
+          "exact": 8,
+          "count": 8
+        },
+        "held": {
+          "exact": 8,
+          "count": 8
+        }
+      }
+    }
+  ]
+}

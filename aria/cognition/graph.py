@@ -127,6 +127,7 @@ class Graph:
    pos=1-math.prod(1-x["score"] for x in ev if x["verdict"]=="support")
    neg=1-math.prod(1-x["score"] for x in ev if x["verdict"]=="contradict")
    v["raw_weight"]=v["weight"];v["reviews"]=ev[:20]
+   v["strongest_review"]=max((r["score"] for r in ev if r["verdict"]=="support"),default=0.)
    v["review_conflict"]=neg>0 and neg>=pos
    v["weight"]=max(0,min(1,v["weight"]*(1-.8*neg)+(1-v["weight"])*.5*pos))
  def canonical(self,id,scope):
@@ -138,8 +139,8 @@ class Graph:
  def equivalents(self,id,scope):
   id=self.canonical(id,scope)
   ids=[id]
-  for (v,) in self.db.execute("""SELECT n.id FROM r6_nodes n JOIN r6_aliases a ON a.alias=n.key WHERE n.kind='entity' AND a.scope=? AND a.node=? AND NOT EXISTS (SELECT 1 FROM r6_aliases b WHERE b.scope=a.scope AND b.alias=a.alias AND b.node<>a.node) LIMIT 128""",(scope,id)):
-   if v not in ids:ids.append(v)
+  for (v,) in self.db.execute("""SELECT DISTINCT n.id FROM r6_nodes n JOIN r6_aliases a ON a.alias=n.key WHERE n.kind='entity' AND a.scope=? AND a.node=? AND NOT EXISTS (SELECT 1 FROM r6_aliases b WHERE b.scope=a.scope AND b.alias=a.alias AND b.node<>a.node) ORDER BY n.id""",(scope,id)):
+   if v!=id:ids.append(v)
   return ids
  def _rows(self,s,p,scope,at=None,qualifiers=None,prior=False):
   at=int(time.time()) if at is None else timestamp(at)
@@ -158,7 +159,7 @@ class Graph:
   for v in vals:v["object"]=self.canonical(v["object"],scope)
   self._review_weights(vals)
   return vals
- def resolve_ids(self,s,p,scope="global",at=None,qualifiers=None,prior=False):
+ def resolve_ids(self,s,p,scope="global",at=None,qualifiers=None,prior=False,*,full_evidence=False):
   empty=lambda stop:dict(stop=stop,values=[],confidence=0.0,trace=[])
   if s is None or p is None:return empty("unknown")
   rows=self._rows(s,p,scope,at,qualifiers,prior)
@@ -187,9 +188,11 @@ class Graph:
    votes=lambda o:sum(v>0 for v in pos[o].values())
    if best<=viable[1][0] or votes(winner)<=max(votes(o) for _,o in viable[1:]):return dict(empty("ambiguous"),trace=rows[:20])
    viable=viable[:1]
-  return dict(stop="supported",values=[o for _,o in viable],confidence=min(x for x,_ in viable),trace=[x for x in rows if x["object"] in {o for _,o in viable} and not x["negative"]][:20])
- def resolve(self,subject,relation,scope="global",at=None,qualifiers=None,prior=False):
-  z=self.resolve_ids(self.locate(subject,scope),self.pred_id(relation),normalize(scope),at,qualifiers,prior)
+  winners={o for _,o in viable}
+  evidence=[x for x in rows if x["object"] in winners and not x["negative"]]
+  return dict(stop="supported",values=[o for _,o in viable],confidence=min(x for x,_ in viable),trace=evidence if full_evidence else evidence[:20])
+ def resolve(self,subject,relation,scope="global",at=None,qualifiers=None,prior=False,*,full_evidence=False):
+  z=self.resolve_ids(self.locate(subject,scope),self.pred_id(relation),normalize(scope),at,qualifiers,prior,full_evidence=full_evidence)
   out=[self.entity(i)[1] for i in z["values"]]
   return dict(z,answer="; ".join(out),labels=out,method="evidence")
  def check(self,subject,relation,value,scope="global",at=None,qualifiers=None):
@@ -206,7 +209,7 @@ class Graph:
   if pos>0 and neg>0:return dict(answer="",stop="conflict",method="explicit polarity",confidence=0,trace=rows[:20])
   if neg>0 and pos==0:return dict(answer="no",stop="supported",method="explicit negative evidence",confidence=neg,trace=rows[:20],labels=["no"])
   return None
- def matches(self,predicate,subject=None,value=None,scope="global",at=None,limit=256,qualifiers=None):
+ def matches(self,predicate,subject=None,value=None,scope="global",at=None,limit=256,qualifiers=None,*,coverage=None):
   p=self.pred_id(predicate)
   if p is None:return []
   # Enumerate candidate subjects by indexed predicate or object; resolve conflicts before matching.
@@ -218,18 +221,36 @@ class Graph:
    try:o=self.locate(value,scope,"number")
    except ValueError:pass
   if value is not None and o is None:return []
-  if s is not None:ids=[s]
-  elif o is not None:
-   equivalents=self.equivalents(o,scope)
-   ids=[x[0] for x in self.db.execute("SELECT DISTINCT subject FROM r6_assertions WHERE scope=? AND predicate=? AND object IN ("+",".join("?" for _ in equivalents)+") LIMIT ?",(scope,p,*equivalents,limit))]
-  else:ids=[x[0] for x in self.db.execute("SELECT DISTINCT subject FROM r6_assertions WHERE scope=? AND predicate=? LIMIT ?",(scope,p,limit))]
+  # Count candidate subjects separately from emitted matches. Older versions
+  # could return one apparently complete answer after filtering a limited
+  # slice of expired, unverified or conflicted assertions.
+  if s is not None:
+   ids=[s]
+  else:
+   sql="SELECT DISTINCT subject FROM r6_assertions WHERE scope=? AND predicate=? AND status='verified'"
+   args=[scope,p]
+   if o is not None:
+    aliases=self.equivalents(o,scope)
+    sql+=" AND object IN ("+",".join("?" for _ in aliases)+")"
+    args.extend(aliases)
+   ids=[x[0] for x in self.db.execute(sql+" ORDER BY subject LIMIT ?",(*args,limit+1))]
+   if len(ids)>limit:
+    if coverage is not None:coverage["truncated"]=True
+    ids=ids[:limit]
   ans=[]
   for sid in dict.fromkeys(self.canonical(x,scope) for x in ids):
-   z=self.resolve_ids(sid,p,scope,at,qualifiers)
+   z=self.resolve_ids(sid,p,scope,at,qualifiers,full_evidence=True)
    if z["stop"]!="supported":continue
+   by_value=defaultdict(list)
+   for evidence in z["trace"]:
+    by_value[evidence["object"]].append(evidence)
+   label=self.entity(sid)[0]
    for oid in z["values"]:
-    if o is None or oid==o:ans.append((self.entity(sid)[0],name(predicate),self.entity(oid)[0],z["confidence"],z["trace"]))
-    if len(ans)>=limit:return ans
+    if o is not None and oid!=o:continue
+    if len(ans)>=limit:
+     if coverage is not None:coverage["truncated"]=True
+     return ans
+    ans.append((label,name(predicate),self.entity(oid)[0],z["confidence"],by_value[oid][:20]))
   return ans
  def features(self,scope,words,predicate,direction,subject,source):
   require_tx(self.db);p=self.predicate(predicate);s=self.locate(subject,scope)

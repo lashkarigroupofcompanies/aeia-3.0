@@ -1,0 +1,20 @@
+{
+  "torch": "2.13.0+cpu",
+  "devices": "cpu",
+  "role": "Earlier isolated weighted retrieval timing on a read-only R7 snapshot",
+  "anchors": 8,
+  "degrees": [
+    36647,
+    27175,
+    24478,
+    24095,
+    19436,
+    16437,
+    16127,
+    16052
+  ],
+  "trials_equal": 8,
+  "warmups": 2,
+  "median_before_ms": 1688.0884999991395,
+  "median_after_ms": 49.97834999812767
+}

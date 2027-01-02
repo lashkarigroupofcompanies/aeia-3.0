@@ -29,6 +29,48 @@ def topological(tasks,dependencies):
  return order if len(order)==len(tasks) else None
 def result(answer="",stop="unknown",method="abstain",confidence=0,trace=None,**extra):
  return dict(answer=answer,stop=stop,method=method,confidence=confidence,trace=trace or [],**extra)
+def check_plan(engine,query,order,scope,budget,depth):
+ """Run a dependency graph of supported read-only queries, failing closed."""
+ specs=query["queries"]
+ if not order or not isinstance(specs,dict) or set(specs)!=set(order):
+  raise ValueError("Each task needs one structured query")
+ target=query.get("return_task",order[-1])
+ if target not in specs:raise ValueError("Unknown result task")
+ parents={task:set() for task in order}
+ for a,b in query.get("dependencies",[]):parents[b].add(a)
+ def resolve(value,task,answers):
+  if isinstance(value,dict):
+   if "from_task" in value:
+    key=value["from_task"]
+    if set(value)!={"from_task"} or not isinstance(key,str) or key not in parents[task]:
+     raise ValueError("Input must be a declared dependency")
+    return answers[key] if answers is not None else None
+   return {k:resolve(v,task,answers) for k,v in value.items()}
+  if isinstance(value,list):return [resolve(v,task,answers) for v in value]
+  return value
+ for task,spec in specs.items():
+  if not isinstance(spec,dict) or set(spec)&{"tasks","queries","from_task","skill","assume","conditional","depth"}:
+   raise ValueError("Use a single non-hypothetical read-only query per task")
+  resolve(spec,task,None)
+ if len(order)>budget:return result(stop="budget",plan=order)
+ answers={};quality=1.;log=[]
+ per_task=budget//len(order)
+ for task in order:
+  spec=resolve(specs[task],task,answers)
+  spec["depth"]=min(depth,per_task)
+  answer=engine.ask(spec,scope,budget=per_task,allow_observed=False)
+  stop=answer["stop"]
+  if stop=="supported":
+   if answer.get("hypothetical") or not answer.get("answer"):stop="unknown"
+   elif len(answer.get("labels",[]))>1:stop="ambiguous"
+  log.append(dict(task=task,stop=stop,method=answer["method"]))
+  if stop!="supported":
+   return result(stop=stop,method="incomplete query plan",plan=order,steps=log)
+  answers[task]=answer["answer"]
+  quality=min(quality,answer["confidence"])
+ return result(answers[target],"supported","checked query plan",quality,
+               plan=order,steps=log,return_task=target)
+
 class Engine:
  def __init__(self,db):
   self.db=db;self.g=Graph(db);self.cache={};self._rev=None
@@ -111,7 +153,7 @@ class Engine:
   if scored and (len(scored)==1 or scored[0][0]-scored[1][0]>=2):
    _,subject,p,d=scored[0];return {"subject":subject,"path":[p],"direction":d}
   return None
- def _direct(self,subject,predicate,scope,direction="forward",at=None,qualifiers=None,overlay=(),budget=512):
+ def _direct(self,subject,predicate,scope,direction="forward",at=None,qualifiers=None,overlay=(),budget=512,depth=4):
   if direction not in {"forward","inverse"}:raise ValueError("Invalid query direction")
   if direction=="forward" and not overlay:
    z=self.g.resolve(subject,predicate,scope,at,qualifiers)
@@ -123,8 +165,9 @@ class Engine:
    return result(stop="unknown",method="qualified inference unavailable")
   sid=self.g.locate(subject,scope)
   subject=self.g.entity(sid)[0] if sid is not None else normalize(subject)
-  p=Proof(self.g,scope=scope,budget=budget,overlay=overlay)
+  p=Proof(self.g,scope=scope,budget=budget,depth=depth,overlay=overlay)
   solved=p.solve(predicate,subject if direction=="forward" else None,subject if direction=="inverse" else None)
+  if p.truncated:return result(stop="budget")
   if not solved:return result(stop="budget" if p.remaining<=0 or p.truncated else ("ambiguous" if p.ambiguous else "unknown"))
   pos=2 if direction=="forward" else 0
   labels={}
@@ -146,8 +189,8 @@ class Engine:
   # Never cache results inside a writer transaction.
   cacheable=not self.db.in_transaction and not isinstance(query,dict)
   if cacheable and cachekey in self.cache:return json.loads(self.cache[cachekey])
-  z=self._ask(query,scope,min(budget,128))
-  if z["stop"]=="budget" and budget>128:z=self._ask(query,scope,budget)
+  try:z=self._ask(query,scope,budget)
+  except RecursionError:z=result(stop="budget",method="recursive proof depth exhausted")
   if allow_observed and z["stop"]=="unknown" and not z.get("trace") and (not isinstance(query,str) or query.strip()):
    from .adaptive import tentative
    z=tentative(self,query,scope,budget) or z
@@ -183,6 +226,10 @@ class Engine:
    query=self.parse(query,scope)
    if not query:return result()
   if not isinstance(query,dict):raise ValueError("Use structured query or string")
+  # Let the work budget bound nested proofs unless the caller requests less.
+  depth=query.get("depth",budget)
+  if type(depth) is not int or depth<0 or ("depth" in query and depth>budget):
+   raise ValueError("Reasoning depth must be a nonnegative integer within the search budget")
   if "calculate" in query:
    try:return result(exact_math(query["calculate"]),"supported","built-in exact arithmetic",1)
    except (ValueError,ArithmeticError):return result(method="unsupported or bounded exact arithmetic")
@@ -220,8 +267,9 @@ class Engine:
    if direct["stop"]=="supported" and pid is not None:
     card=self.db.execute("SELECT cardinality FROM r6_predicates WHERE id=?",(pid,)).fetchone()[0]
     if card=="one" and all(normalize(x)!=o for x in direct["labels"]):return result(stop="unknown",trace=direct["trace"])
-   proof=Proof(self.g,scope=scope,budget=budget,overlay=query.get("assume",[]))
+   proof=Proof(self.g,scope=scope,budget=budget,depth=depth,overlay=query.get("assume",[]))
    found=proof.solve(r,s,o)
+   if proof.truncated:return result(stop="budget")
    if not found:return result(stop="budget" if proof.remaining<=0 or proof.truncated else ("ambiguous" if proof.ambiguous else "unknown"))
    t,c,z=max(found,key=lambda x:x[1])
    return result("yes","supported","bounded proof",c,z,conclusion=t,hypothetical=bool(query.get("assume")))
@@ -234,6 +282,8 @@ class Engine:
    return result(ans or "","supported" if ans is not None else "unknown","learned operator")
   if "tasks" in query:
    order=topological(query["tasks"],query.get("dependencies",[]))
+   if order is not None and "queries" in query:
+    return check_plan(self,query,order,scope,budget,depth)
    return result(", ".join(order or []),"supported" if order is not None else "conflict","bounded constraint solver",1 if order is not None else 0,plan=order)
   if "skill" in query:
    row=self.db.execute("SELECT id,preconditions,steps,outcomes FROM r6_skills WHERE scope=? AND key=?",(scope,name(query["skill"]))).fetchone()
@@ -250,15 +300,19 @@ class Engine:
    if negative:return negative
   current=[query["subject"]];trace=[];quality=1;overlay=query.get("assume",[])
   if len(overlay)>64:raise ValueError("Hypothesis budget")
+  available=budget
   for i,p in enumerate(path):
+   if len(current)>available:return result(stop="budget",trace=trace[:64])
+   available-=len(current)
    outputs=[];failure="unknown"
    for s in current:
-    z=self._direct(s,p,scope,query.get("direction","forward") if i==0 else "forward",query.get("at"),query.get("qualifiers"),overlay,budget//max(1,len(path)*len(current)))
+    z=self._direct(s,p,scope,query.get("direction","forward") if i==0 else "forward",query.get("at"),query.get("qualifiers"),overlay,max(1,budget//max(1,len(path)*len(current))),depth)
     if z["stop"]=="supported":outputs+=z.get("labels",[z["answer"]]);trace+=z.get("trace",[]);quality=min(quality,z["confidence"])
     elif z["stop"] in {"ambiguous","conflict"}:return z
     else:
      trace+=z.get("trace",[])
      if z["stop"]=="budget":failure="budget"
+   if failure=="budget":return result(stop="budget",trace=trace[:64])
    if not outputs:return result(stop=failure,trace=trace[:64])
    current=list(dict.fromkeys(outputs))
   if query.get("check") is not None:

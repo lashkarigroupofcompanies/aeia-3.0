@@ -5,7 +5,7 @@ from .graph import Graph,normalize,name,finite
 from .rules import RuleBank
 from .query import Engine,mask,words
 from ..reasoning.language import extract
-KINDS={"text","passage","mixed","sentence","node","predicate","fact","qa","rule_example","sequence_example","evidence_review","rule","alias","contrast","skill","skill_trial","feedback","concept"}
+KINDS={"instruction","text","passage","mixed","sentence","node","predicate","fact","qa","rule_example","sequence_example","evidence_review","rule","alias","contrast","skill","skill_trial","feedback","concept","emotion"}
 def record_kind(record,kind):
  if not isinstance(record,dict):raise ValueError("Structured record must be object")
  k=record.get("type",kind)
@@ -81,6 +81,11 @@ def ingest(db,record,*,kind,stream,byte,scope="global",trust=.65,ordinal=0,sourc
  if supplied_scope!=scope:raise ValueError("Record scope differs from manifest")
  trusted=trust>=.8;status="verified" if trusted else "observed"
  # Provenance identity is supplied by the immutable manifest, never the record.
+ if k=="instruction":
+  from .instructions import instruction
+  instruction(record)
+  metric(db,stream,"instruction_records")
+  return 0
  if k=="passage":
   if set(record)!={"text"} or not isinstance(record["text"],str):raise ValueError("Passage requires text only")
   return ingest(db,record["text"],kind="text",stream=stream,byte=byte,scope=scope,trust=trust,ordinal=ordinal,source_id=source)
@@ -100,6 +105,19 @@ def ingest(db,record,*,kind,stream,byte,scope="global",trust=.65,ordinal=0,sourc
   f=facts[0];subj=normalize(f.subject)
   if subj in {"be","get","keep","stay","make","go","come"} or re.match(r"^(?:each|every|some|any|a fictional|the fictional)\b",subj):raise ValueError("Unsupported generic or imperative sentence")
   return int(g.add(f.subject,f.relation,f.value,scope=scope,stream=stream,byte=byte,ordinal=ordinal,trust=trust,weight=.85,status=status,negative=f.negative,excerpt=f.text,source=source))
+ if k=="emotion":
+  # Annotated emotional context; the system does not experience these emotions.
+  allowed={"subject","label","text","intensity"}
+  if set(record)-allowed or not isinstance(record.get("subject"),str) or not isinstance(record.get("label"),str):
+   raise ValueError("Emotion annotation requires subject and label")
+  label=record["label"].strip()
+  if not label or len(label)>128:raise ValueError("Invalid emotion label")
+  intensity=record.get("intensity",1.0)
+  if isinstance(intensity,bool) or not isinstance(intensity,(int,float)) or not 0<=finite(intensity)<=1:
+   raise ValueError("Invalid emotion intensity")
+  excerpt=record.get("text","")
+  if not isinstance(excerpt,str) or len(excerpt)>4096:raise ValueError("Invalid emotion evidence")
+  return int(g.add(record["subject"],"emotion_state",label,scope=scope,stream=stream,byte=byte,ordinal=ordinal,trust=trust,weight=float(intensity),status=status,source=source,excerpt=excerpt,cardinality="many"))
  if k=="fact":
   allowed={"subject","relation","value","negative","weight","version","valid_from","valid_to","qualifiers","subject_kind","value_kind","cardinality","excerpt"}
   if set(record)-allowed:raise ValueError("Unexpected fact field")
