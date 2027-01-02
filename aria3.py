@@ -176,6 +176,12 @@ def train(path,manifest_path,*,semantic_only=False,engine=None,devices="auto",ba
  with closing(readonly(path)) as check:
   require_graph_db(check)
  items=manifest(manifest_path)
+ return _train_batches(path,items,semantic_only,engine,devices,batch_rows,limit_rows,
+                       weight_aware,replay_rate,window,context_windows,prompt_windows)
+
+def _train_batches(path,items,semantic_only,engine,devices,batch_rows,limit_rows,
+                   weight_aware,replay_rate,window,context_windows,prompt_windows,scan_mode=None):
+ import torch
  with closing(Memory(str(path))) as m:
   db=m.frequency.guard
   require_graph_db(db)
@@ -202,7 +208,9 @@ def train(path,manifest_path,*,semantic_only=False,engine=None,devices="auto",ba
     if weight_aware is not None:
      if model.optimizer_steps and model.r6_weighted!=weight_aware:raise ValueError("Weight-aware configuration differs from checkpoint")
      model.r6_weighted=weight_aware
-   if mode=="joint":model.engine=requested
+   if mode=="joint":
+    model.engine=requested
+    model.scan_mode=scan_mode
    stream_start=time.perf_counter();stream_initial=pos
    with f.open("rb") as src:
     if 0<pos<size:
@@ -267,7 +275,7 @@ def train(path,manifest_path,*,semantic_only=False,engine=None,devices="auto",ba
       # Release traceback-owned tensors before reloading the committed model.
       if model is None:
        gc.collect();torch.cuda.empty_cache()
-       model=Learner(m,devices=device_list);model.engine=actual_engine;model.r6_weighted=weighted
+       model=Learner(m,devices=device_list);model.engine=actual_engine;model.r6_weighted=weighted;model.scan_mode=scan_mode
        print("Rollback/retry",n,pos,actual_engine,current_window,flush=True)
      if targets is not None:
       totals["evidence_targets"]+=len(targets.facts)

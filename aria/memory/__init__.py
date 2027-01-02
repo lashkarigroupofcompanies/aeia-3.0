@@ -97,16 +97,35 @@ class Memory:
 
     def weighted_edges(self, source):
         """Cache numeric edge weights alongside the transactional adjacency."""
-        ids, types = self.retrieval_edges(source)
         entry = self._cache.get(source)
-        if entry is not None and len(entry) == 5:
-            return ids, types, entry[4]
-        raw = dict(self.neighbours(source))
-        weights = np.fromiter((raw.get(int(i), 1.) if int(t) < 2 else 1.
-                               for i,t in zip(ids,types)), np.float64, len(ids))
-        if entry is not None and self._cache_bytes + weights.nbytes <= _CACHE_LIMIT:
-            self._cache_bytes += weights.nbytes
-            self._cache[source] = (ids, types, entry[2]+weights.nbytes, entry[3], weights)
+        if entry is not None and len(entry)==5:
+            self._cache.move_to_end(source)
+            return entry[0], entry[1], entry[4]
+        # A single indexed read replaces the adjacency query plus a complete
+        # second scan and Python dictionary join. Preserve duplicate explicit
+        # relations and the numeric weight of an explicit inhibition.
+        rows = self._db.execute("""SELECT * FROM (
+            SELECT target, CASE WHEN weight<0 THEN 1 ELSE 0 END, weight
+            FROM edges WHERE source=? AND weight!=0 ORDER BY target
+        ) UNION ALL SELECT r.target, CASE WHEN r.kind='inhibits' THEN 2 ELSE 3 END,
+            CASE WHEN r.kind='inhibits' THEN coalesce(e.weight,1.) ELSE 1. END
+            FROM relations r LEFT JOIN edges e
+            ON e.source=r.source AND e.target=r.target WHERE r.source=?""",
+            (source,source)).fetchall()
+        ids = np.fromiter((r[0] for r in rows), np.int64, len(rows))
+        types = np.fromiter((r[1] for r in rows), np.uint8, len(rows))
+        weights = np.fromiter((r[2] for r in rows), np.float64, len(rows))
+        numeric = len(ids)
+        if numeric and types[-1]>=2:
+            numeric = int(np.argmax(types>=2))
+            types[numeric:] -= 1
+        cost = ids.nbytes+types.nbytes+weights.nbytes+512
+        if self._db.in_transaction and cost<=_CACHE_LIMIT:
+            self._discard(source)
+            while self._cache_bytes+cost>_CACHE_LIMIT:
+                self._discard(next(iter(self._cache)))
+            self._cache[source] = ids,types,cost,numeric,weights
+            self._cache_bytes += cost
         return ids, types, weights
 
     def close(self):

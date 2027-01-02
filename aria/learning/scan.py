@@ -7,6 +7,7 @@ state are separate inputs because their gradients follow separate paths.
 """
 
 import math
+import os
 
 import numpy as np
 import torch
@@ -158,6 +159,11 @@ def scan(model, inputs, past, initial):
     """Return the attention-adjusted inputs and all first-layer hidden states."""
     cell = model.blocks[0].sequence
     if getattr(model,"modern",False):
+        mode=getattr(model,"scan_mode",None) or os.getenv("ARIA_SCAN","native")
+        if (mode=="packed" and model.width<=128
+                and inputs.dtype in (torch.float32,torch.float64) and len(inputs)+len(past)>1):
+            from .packed import packed_scan
+            return packed_scan(model,inputs,past,initial)
         history=tuple(past.unbind(0));hidden=initial;words=[];states=[]
         for x in inputs:
             word=model.attend_history(x,history)

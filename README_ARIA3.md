@@ -123,3 +123,17 @@ Run `python -B -m benchmarks.order_transfer --out order.json`. Four seeded exper
 When two relations fill the same slots in at least two shared contexts with distinct outcomes and no inconsistent mappings, the composition scorer pools their embeddings. It retains an individual component for each relation. This feature helps propose neural completions. It cannot authorize a proof, rewrite a graph edge or merge identities. For `rank-path`, select the desired `--scope` or use `--neural-only` to bypass pooling at inference. Role matching checks all accepted, jointly supervised chains in the selected scope, including counterevidence. A training batch retains its current paths plus a rotating sample of up to 64 previous programs. Both program search and neural context have finite resource budgets.
 
 The main research references are the [GPT-5 system card](https://openai.com/index/gpt-5-system-card/), [Anthropic's training description](https://www.anthropic.com/constitution), [Neural Logic Programming](https://arxiv.org/abs/1702.08367), [compositional path training](https://arxiv.org/abs/1506.01094), and [episodic rehearsal](https://arxiv.org/abs/1902.10486). ARIA uses supervised losses, contrastive ranking and verified feedback. These results do not establish a reproduction of any provider's reinforcement-learning pipeline.
+
+## Stream speed calibration for the weighted 14-file run
+
+The speed notebook uses the working DB named aria_3_joint_8878ce84.db from the previous notebook. Stop the previous process and wait for its verified export before switching. Keep the original input files and manifest. The speed notebook will not create an empty replacement for a missing checkpoint.
+
+The following command compares the next 96 rows using private SQLite snapshots. Choose a new output filename. Keep enough space for a temporary training copy, journal and checkpoint. Do not run two trainers against the same database.
+
+```bash
+python -B -m benchmarks.tune_resume --db aria_3_joint_8878ce84.db --manifest aria3_training_manifest.json --out timing.json
+```
+
+The calibration matches the compact weighted stream workflow with batches of 512, a base window of 32, text and prompt multipliers of 2 and 8, and 10% replay. It warms up on disposable copies before timing training and checkpoint writes. It checks row offsets, target counts, update counts, replay counts, retries and loss against a native run. It keeps the baseline within 5% timing noise. A short trial cannot predict later high-vocabulary costs. The timed rows do not advance the original cursor.
+
+The native implementation remains the CLI default. Setting ARIA_SCAN=packed packs first-layer parameters and activations for a CPU recurrent scan with custom gradients. Later layers, graph scoring and vocabulary projection stay on their assigned devices. This option supports float32 and float64 widths up to 128. It retains the GRU gates, causal attention, retained prefix, history cutoff, normalized cue and clipping policy. Small floating point differences can accumulate over many updates. Set ARIA_SCAN=native to revert at a checkpoint. The scan and device count can change without changing the stored training geometry. The runner does not suppress PyTorch stream warnings.
